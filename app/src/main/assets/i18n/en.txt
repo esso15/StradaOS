@@ -2619,3 +2619,7 @@ Escala los ajustes y ventanas (útil en pantallas 1024×600)	Scales settings and
 Volver a la última app al encender	Resume last app on startup
 Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	Reopens the last used app after startup (ignored if a fixed startup app is set)
 No se usa: elegiste una app para abrir al encender	Unused: a fixed startup app is set
+Enviar desde el celular (QR)	Send from phone (QR)
+Escanea con tu celular en la misma red Wi-Fi (sin internet).	Scan with your phone on the same Wi-Fi network (no internet needed).
+Tiempo de arranque	Startup time
+Fluidez	Frame smoothness

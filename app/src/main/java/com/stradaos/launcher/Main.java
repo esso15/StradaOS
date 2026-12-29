@@ -204,6 +204,7 @@ public class Main extends Activity {
 
     @Override
     protected void onCreate(Bundle b) {
+        Perf.begin();
         createdAt = SystemClock.elapsedRealtime();
         super.onCreate(b);
         Guard.install(this);
@@ -538,6 +539,7 @@ public class Main extends Activity {
         try { if (hcn != null) hcn.stop(); } catch (Throwable ignored) { }
         Odo.onChange = null;
         Odo.flush(prefs);
+        Perf.stop();
         Nav.shutdownTts();
         try { LinkServer.stop(); } catch (Throwable ignored) { }
         Guard.stopWatchdog();
@@ -1934,6 +1936,7 @@ public class Main extends Activity {
         build0(W, H);
         attachVehicle();
         attachPhone();
+        Perf.built(this, root);
         winSoon(160);
     }
 
@@ -17096,15 +17099,63 @@ public class Main extends Activity {
 
     private void photoMenu() {
         final boolean has = CarPhoto.load(this) != null;
-        String[] opts = has ? new String[]{"Elegir otra foto", "Quitar la foto"} : new String[]{"Elegir foto"};
+        String[] opts = has
+            ? new String[]{"Elegir otra foto", "Enviar desde el celular (QR)", "Quitar la foto"}
+            : new String[]{"Elegir foto", "Enviar desde el celular (QR)"};
         new TB(this, dlg())
             .setTitle("Foto del vehículo")
             .setItems(opts, new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
                     if (w == 0) pickPhoto();
+                    else if (w == 1) photoFromPhone();
                     else { CarPhoto.delete(Main.this); rebuild(); }
                 }
             }).show();
+    }
+
+    /** Debranded LAN QR car-photo upload (auto-stops on upload, dialog dismiss, or 3-min idle timeout). */
+    private void photoFromPhone() {
+        final PhotoDrop[] holder = new PhotoDrop[1];
+        final AlertDialog[] dlgRef = new AlertDialog[1];
+        PhotoDrop pd = new PhotoDrop(this, new PhotoDrop.Listener() {
+            public void onPhoto(final File f) {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (dlgRef[0] != null) try { dlgRef[0].dismiss(); } catch (Throwable ignored) { }
+                        processPhoto(new CarPhoto.Opener() {
+                            public java.io.InputStream open() throws java.io.IOException { return new java.io.FileInputStream(f); }
+                        });
+                    }
+                });
+            }
+        });
+        holder[0] = pd;
+        String url;
+        try { url = pd.start(); } catch (Throwable e) { pd.stop(); toast("Sin conexión Wi-Fi"); return; }
+        if (url == null) { pd.stop(); toast("Conecta la pantalla y el celular al mismo Wi-Fi o hotspot"); return; }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = (int) (18 * s);
+        box.setPadding(pad, pad, pad, pad / 2);
+        ImageView qr = new ImageView(this);
+        qr.setImageBitmap(qrBitmap(url, (int) (180 * s)));
+        box.addView(qr, new LinearLayout.LayoutParams((int) (180 * s), (int) (180 * s)));
+        TextView hint = tv(I18n.t("Escanea con tu celular en la misma red Wi-Fi (sin internet).") + "\n" + url, 12, MUTED, false);
+        hint.setGravity(Gravity.CENTER);
+        hint.setSingleLine(false);
+        hint.setPadding(0, (int) (10 * s), 0, 0);
+        box.addView(hint);
+        AlertDialog ad = new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Enviar desde el celular (QR)"))
+            .setView(box)
+            .setNegativeButton(I18n.t("Cerrar"), null)
+            .create();
+        ad.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface di) { if (holder[0] != null) holder[0].stop(); }
+        });
+        dlgRef[0] = ad;
+        ad.show();
     }
 
     private void pickPhoto() {
@@ -20815,6 +20866,8 @@ public class Main extends Activity {
         compatLine(b, "Diseño vertical", "Pantallas en vertical (tipo Tesla)", true, vertical ? "en uso"
             : canVertical(boxW, boxH) ? "se puede elegir en Ajustes → Pantalla de inicio → Diseño" : "esta pantalla es horizontal");
         b.append(I18n.t("Área útil de la pantalla:")).append(" ").append(boxW).append(" × ").append(boxH).append(" px\n");
+        if (Perf.startMs >= 0) b.append(I18n.t("Tiempo de arranque")).append(": ").append(String.format(I18n.num, "%.1f s\n", Perf.startMs / 1000f));
+        if (Perf.known()) b.append(I18n.t("Fluidez")).append(": ").append(String.format(I18n.num, "%.1f%% late frames (%d/%d)\n", Perf.lateTenths() / 10f, Perf.late, Perf.frames));
         new TB(this, dlg()).diag().setTitle("Compatibilidad").setMessage(b.toString().trim()).setPositiveButton("OK", null).show();
     }
 

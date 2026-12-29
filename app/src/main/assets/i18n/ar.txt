@@ -2639,3 +2639,7 @@ Escala los ajustes y ventanas (útil en pantallas 1024×600)	تغيير حجم �
 Volver a la última app al encender	فتح آخر تطبيق عند التشغيل
 Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	يعيد فتح آخر تطبيق مستخدم عند التشغيل (يتوقف إذا اخترت تطبيقًا ثابتًا)
 No se usa: elegiste una app para abrir al encender	غير مستخدم: تم اختيار تطبيق ثابت عند التشغيل
+Enviar desde el celular (QR)	إرسال من الهاتف (QR)
+Escanea con tu celular en la misma red Wi-Fi (sin internet).	امسح الرمز بهاتفك على نفس شبكة الواي فاي (بدون إنترنت).
+Tiempo de arranque	زمن التشغيل
+Fluidez	سلاسة الإطارات
