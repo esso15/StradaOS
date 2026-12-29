@@ -2608,3 +2608,4 @@ ID de esta pantalla	This screen's ID
 Te lo pedimos si escribes por un tema que ya tenías	We ask for it if you write about a theme you already had
 Horarios de oración	Prayer times
 Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión	Shows next prayer, Qibla compass and optional offline alerts
+Toca para abrir Z-Link	Tap to open Z-Link

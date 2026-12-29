@@ -925,6 +925,18 @@ public class LiveMapView extends View {
         return e.getClass().getSimpleName();
     }
 
+    /**
+     * Cherry-picked from CarLinkrOS (f113473): returns true if the change would move less than 0.5 px and 0.33 deg,
+     * avoiding continuous 30fps map redraws while the vehicle is stationary.
+     */
+    private boolean still(double la, double lo) {
+        double px = 512 * Math.pow(2, Math.max(zoom, zv)) / 360;
+        double cos = Math.max(0.05, Math.cos(Math.toRadians(la)));
+        if (Math.abs(lo - dLon) * px > 0.5 || Math.abs(la - dLat) / cos * px > 0.5) return false;
+        if (Float.isNaN(tBr) || Float.isNaN(dBr)) return true;
+        return Math.abs(((tBr - dBr) % 360 + 540) % 360 - 180) < 0.33f;
+    }
+
     public void setPosition(double la, double lo, float br, float speedKmh) {
         long now = SystemClock.uptimeMillis();
         step(now);
@@ -933,7 +945,7 @@ public class LiveMapView extends View {
         tLat = la;
         tLon = lo;
         if (!Float.isNaN(br)) tBr = br;
-        if (snap) {
+        if (snap || still(la, lo)) {
             dLat = aLat = la; dLon = aLon = lo; dBr = aBr = tBr;
             aDur = 1;
         } else {

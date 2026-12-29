@@ -197,11 +197,13 @@ public class Main extends Activity {
     private LocationManager lm;
     private long lastFix, lastFixAny, gpsStartAt;
     private boolean installing;
+    private long createdAt;
 
     // ───────────────────────── ciclo de vida ─────────────────────────
 
     @Override
     protected void onCreate(Bundle b) {
+        createdAt = SystemClock.elapsedRealtime();
         super.onCreate(b);
         Guard.install(this);
         if (Canal.PLAY) Store.init(this);
@@ -222,6 +224,8 @@ public class Main extends Activity {
         migrateOrSetup();
         if (Canal.PLAY) Pay.init(this, new Runnable() { public void run() { playOwnedChanged(); } });
         testHook(getIntent());
+        // Cherry-picked from CarLinkrOS (14b4a55): load saved sun coordinates before applyTheme() to avoid dusk/dawn flash on cold boot
+        if (prefs.contains("sun_lat")) { sunLat = prefs.getFloat("sun_lat", 0); sunLon = prefs.getFloat("sun_lon", 0); }
         applyTheme();
         applyAccent();
         // escáner OBD-II: si está encendido y elegido, el monitor arranca con StradaOS (alertas aunque no se mire)
@@ -252,7 +256,6 @@ public class Main extends Activity {
             if (!validLoc(ll)) ll = savedLoc();
             if (validLoc(ll)) { wLat = ll.getLatitude(); wLon = ll.getLongitude(); }
         } catch (Throwable ignored) { }
-        if (prefs.contains("sun_lat")) { sunLat = prefs.getFloat("sun_lat", 0); sunLon = prefs.getFloat("sun_lon", 0); }
         if (!Double.isNaN(wLat)) sunSpot(wLat, wLon);
         appsLocale = getResources().getConfiguration().locale;
         loadApps();
@@ -547,6 +550,7 @@ public class Main extends Activity {
         if (pinAsk != null) h.post(new Runnable() { public void run() { askPin(); } });   // 2.56
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
+        if (SystemClock.elapsedRealtime() - createdAt > 3000) { h.removeCallbacks(btTicker); h.post(btTicker); }
         front = true;
         if (winHeld) {
             winHeld = false;
@@ -1877,7 +1881,7 @@ public class Main extends Activity {
                 if (bt.isConnected()) bt.poll(btAutoOn());
             }
             checkAaGone(false);
-            h.postDelayed(this, 2000);
+            h.postDelayed(this, resumed ? 2000 : 6000);   // PX5 optimization: less BG polling while another app is in front
         }
     };
 
@@ -16713,7 +16717,8 @@ public class Main extends Activity {
             boolean aaOff = curSource != null && curSource.toLowerCase(ES).contains("headunit")
                     && ("Conectado".equalsIgnoreCase(curArtist) || "Connected".equalsIgnoreCase(curArtist));
             trackTv.setText(curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
-            artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
+            artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist
+                : MediaWatcher.ZLINK_SRC.equals(curSource) ? I18n.t("Toca para abrir Z-Link") : ""));
             sourceTv.setText(curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
             playerArt.setArt(curArt != null || aaOff ? curArt : onlineCover());
             updateProgress();
@@ -21439,10 +21444,21 @@ public class Main extends Activity {
             return;
         }
         if (winLaunch(intent)) return;   // 2.53: la app del mapa del inicio va a su ventana
+        noteExternalLaunch(intent);
         NotifArt.noteLaunch(intent);
         super.startActivity(intent);
     }
-    @Override public void startActivity(Intent intent, Bundle options) { NotifArt.noteLaunch(intent); super.startActivity(intent, options); }
+    /** Null-safe display helper: returns a dash instead of empty or literal "null" in player/diagnostics text. */
+    static String nn(Object o) { String v = o == null ? "" : String.valueOf(o).trim(); return v.length() == 0 || "null".equals(v) ? "—" : v; }
+
+    private void noteExternalLaunch(Intent i) {
+        if (i == null) return;
+        String p = i.getPackage();
+        if (p == null && i.getComponent() != null) p = i.getComponent().getPackageName();
+        if (p != null && !p.equals(getPackageName())) BootReceiver.appOpened = true;
+    }
+
+    @Override public void startActivity(Intent intent, Bundle options) { noteExternalLaunch(intent); NotifArt.noteLaunch(intent); super.startActivity(intent, options); }
 
     private boolean launchPkg(String pkg) {
         Intent i = getPackageManager().getLaunchIntentForPackage(pkg);

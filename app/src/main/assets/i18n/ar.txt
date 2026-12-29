@@ -2628,3 +2628,4 @@ Hijri date offset	تعديل التاريخ الهجري
 Travel prayer	دعاء السفر
 Time for	حان وقت صلاة
 minutes until	دقيقة حتى
+Toca para abrir Z-Link	اضغط لفتح Z-Link
