@@ -131,6 +131,7 @@ public class Main extends Activity {
     /** Columnas: x de la tarjeta del vehículo, del mapa y del reproductor, y anchos del mapa y del reproductor. */
     private float carX = 16, mapX = 328, mapW = 420, audX = 760, audW = 248;
     private TextView topSpeedTv, topOilTv, topPrayerTv;
+    private CruxThemes.Dashboard cruxDash;
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
     private ImageView wifiIc, btIc;
@@ -761,6 +762,7 @@ public class Main extends Activity {
         front = false;
         if (videoCard != null) videoCard.onPause();
         Obd.removeListener(obdWatch);
+        if (cruxDash != null) cruxDash.stop();
         if (obdDlg != null) obdDlg.stopDiscovery();
         h.removeCallbacks(idleRun);
         h.removeCallbacks(gpsStopRun);
@@ -5297,8 +5299,10 @@ public class Main extends Activity {
     }
 
     private void buildPremium() {
+        if (cruxDash != null) { cruxDash.stop(); cruxDash = null; }
         carCard = null; mapGauge = null; mapGaugeBox = null; carGauge = null; chipTv = null; carDataTv = null;
         faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; carbMaintBox = null; carbRpm = null;
+        if (Prem.crux()) { buildCruxTheme(); setGps(false, 0); return; }
         if (Prem.cristal()) { buildCristal(); setGps(false, 0); return; }
         if (Prem.halo()) { buildHalo(); setGps(false, 0); return; }
         if (Prem.mirage()) { buildMirage(); setGps(false, 0); return; }
@@ -5314,6 +5318,110 @@ public class Main extends Activity {
         else buildPremiumHeader();
         if (!noDock) buildPremiumDock();
         setGps(false, 0);
+    }
+
+    /** Lightweight ADAS-free Crux modular themes bridge (Horizon Glass, Apex Cockpit, Bento Grid). */
+    private void buildCruxTheme() {
+        final CruxThemes.Host host = new CruxThemes.Host() {
+            public View createMapView(float w, float h) {
+                FrameLayout box = new FrameLayout(Main.this);
+                boolean full = CruxThemes.HORIZON.equals(Prem.style);
+                liveMap = new LiveMapView(Main.this, s, full ? 0 : 18 * s);
+                liveMap.setOwnButtons(true);
+                box.addView(liveMap, new FrameLayout.LayoutParams(-1, -1));
+                seedLastLocation();
+                return box;
+            }
+            public void setMapViewport(float l, float t, float r, float b, float H) {
+                if (liveMap == null) return;
+                liveMap.setHoleFocus(l * s, t * s, r * s, b * s);
+                liveMap.setBottomCover((H - b) * s);
+                liveMap.setControlsInset(t * s, (H - b) * s, 0, -1, 0);
+                liveMap.setAttribution((l + 6) * s, (b - 4) * s);
+            }
+            public View createMusicView(boolean compact, float h) {
+                M3Theme.Palette pal = M3Theme.fromSeed(RED, LIGHT);
+                LinearLayout card = new LinearLayout(Main.this);
+                card.setOrientation(compact ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER);
+                int p = (int) (10 * s);
+                card.setPadding(p, p, p, p);
+                playerArt = new PlayerArt(Main.this, s, asset("ic/music_note.png"));
+                playerArt.setTile(pal.surfaceHigh);
+                int artSz = (int) ((compact ? 58 : 78) * s);
+                card.addView(playerArt, new LinearLayout.LayoutParams(artSz, artSz));
+                LinearLayout info = new LinearLayout(Main.this);
+                info.setOrientation(LinearLayout.VERTICAL);
+                info.setGravity(compact ? Gravity.CENTER_VERTICAL : Gravity.CENTER_HORIZONTAL);
+                info.setPadding(compact ? (int) (10 * s) : 0, compact ? 0 : (int) (6 * s), 0, 0);
+                sourceTv = tv("", 10, MUTED, true);
+                trackTv = tv(I18n.t("Sin reproducción"), 13, TEXT, true);
+                trackTv.setSingleLine(true);
+                artistTv = tv("", 11, MUTED, false);
+                artistTv.setSingleLine(true);
+                info.addView(sourceTv);
+                info.addView(trackTv);
+                info.addView(artistTv);
+                LinearLayout ctrls = new LinearLayout(Main.this);
+                ctrls.setGravity(Gravity.CENTER);
+                ctrls.setPadding(0, (int) (6 * s), 0, 0);
+                ImageView pv = icon("skip_previous", 20); pv.setColorFilter(TEXT); pv.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+                playIc = icon("play_arrow", 24); playIc.setColorFilter(RED); playIc.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+                ImageView nx = icon("skip_next", 20); nx.setColorFilter(TEXT); nx.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT));
+                int bp = (int) (8 * s);
+                pv.setPadding(bp, 0, bp, 0); playIc.setPadding(bp, 0, bp, 0); nx.setPadding(bp, 0, bp, 0);
+                ctrls.addView(pv); ctrls.addView(playIc); ctrls.addView(nx);
+                info.addView(ctrls);
+                card.addView(info, new LinearLayout.LayoutParams(compact ? 0 : -1, -2, compact ? 1 : 0));
+                card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+                return card;
+            }
+            public View createCarView() {
+                LinearLayout box = new LinearLayout(Main.this);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setGravity(Gravity.CENTER);
+                box.setPadding((int) (10 * s), (int) (10 * s), (int) (10 * s), (int) (10 * s));
+                TextView nm = tv(prefs.getString("car_name", "Mi vehículo"), 14, TEXT, true);
+                box.addView(nm);
+                Bitmap ph = CarPhoto.load(Main.this);
+                if (ph != null) {
+                    ImageView iv = new ImageView(Main.this);
+                    iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                    iv.setImageBitmap(ph);
+                    box.addView(iv, new LinearLayout.LayoutParams(-1, 0, 1));
+                }
+                box.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openVehiclePanel(); } });
+                return box;
+            }
+            public void openObdPanel() { openVehiclePanel(); }
+            public void openFaithPanel() { PrayerUi.showDialog(Main.this, prefs, s, dlg(), wLat, wLon, new Runnable() { public void run() { rebuild(); } }); }
+            public void openNav() { openNavMenu(); }
+            public void openDrawer() { Main.this.openDrawer(); }
+            public void openSettings() { showSettings(C_STYLE); }
+            public void onSlotChanged() { rebuild(); }
+            public Faith.Snapshot faithSnapshot() {
+                double[] xy = Prayer.effectiveCoord(prefs, wLat, wLon);
+                return Faith.snapshot(Main.this, prefs, xy[0], xy[1]);
+            }
+            public ImageView icon(String name, float dp) { return Main.this.icon(name, dp); }
+            public boolean useMph() { return Main.this.useMph(); }
+            public float speedKmh() { return lastKmh; }
+            public boolean speedOk() { return lastOk; }
+            public int speedLimitKmh() { return RoadInfo.limit(); }
+            public String clockText() {
+                String fmt = prefs.getString("clock", "auto");
+                boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(Main.this));
+                return I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(new Date());
+            }
+            public String dateText() { return I18n.sdf(I18n.datePattern()).format(new Date()); }
+            public String weatherText() { return weatherNow != null ? (Math.round(weatherNow.temp) + "°" + weatherNow.unit) : ""; }
+            public String weatherSummary() { return weatherNow != null ? (Math.round(weatherNow.temp) + "°" + weatherNow.unit + " · " + I18n.t(Weather.describe(weatherNow.code))) : ""; }
+            public String cityText() { return weatherNow != null && weatherNow.city != null ? weatherNow.city : ""; }
+            public String userName() { return prefs.getString("user_name", ""); }
+        };
+        cruxDash = new CruxThemes.Dashboard(this, prefs, Prem.style, s, LIGHT, host);
+        cruxDash.build(board, premW(), boardH);
+        cruxDash.start();
     }
 
     // ───────────────────────── tema premium «Cobalto» (2.24) ─────────────────────────
@@ -13679,6 +13787,7 @@ public class Main extends Activity {
     }
 
     private View premiumThumb(String id, boolean portrait, boolean light, boolean sel) {
+        if (CruxThemes.isCrux(id)) { CruxThemes.Thumb t = new CruxThemes.Thumb(this, id, s, light); t.selected = sel; return t; }
         if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, light); t.selected = sel; return t; }
         if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, light); t.selected = sel; return t; }
         if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, light); t.selected = sel; return t; }
@@ -15436,6 +15545,7 @@ public class Main extends Activity {
         updateIdleClock();
         PrayerUi.refreshTopPill(this, prefs, topPrayerTv, wLat, wLon);
         PrayerUi.checkAlert(this, prefs, wLat, wLon);
+        if (cruxDash != null) { cruxDash.refreshClock(); cruxDash.refreshFaith(); }
         if (timeTv == null) return;
         Date now = clockDemo != null ? clockDemo : new Date();
         String fmt = prefs.getString("clock", "auto");
@@ -15606,6 +15716,7 @@ public class Main extends Activity {
         lastOk = ok;
         if (!ok && speedTv != null) lastFix = 0;
         showSpeed();
+        if (cruxDash != null) cruxDash.refreshSpeed();
     }
 
     /**
@@ -16820,8 +16931,8 @@ public class Main extends Activity {
 
     // ───────────────────────── universal: asistente, color, foto, CarPlay ─────────────────────────
 
-    static final String[] ACCENT_NAMES = {"StradaOS", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Plata"};
-    static final int[] ACCENT_COLORS = {0xFFFE3211, 0xFFE3262F, 0xFFFF7A1A, 0xFFF5B800, 0xFF2DBE6C, 0xFF14B8B0, 0xFF2F7CF6, 0xFF8E5CF7, 0xFFE8457C, 0xFF9AA3AF};
+    static final String[] ACCENT_NAMES = {"StradaOS", "Rojo", "Naranja", "Amarillo", "Oro", "Esmeralda", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Plata"};
+    static final int[] ACCENT_COLORS = {0xFFFE3211, 0xFFE3262F, 0xFFFF7A1A, 0xFFF5B800, 0xFFD4AF37, 0xFF10B981, 0xFF2DBE6C, 0xFF14B8B0, 0xFF2F7CF6, 0xFF8E5CF7, 0xFFE8457C, 0xFF9AA3AF};
     static final String[] CARPLAY_PKGS = {"com.zjinnova.zlink", "com.zjinnova.zlink5", "com.autokit", "cn.manstep.phonemirrorBox",
             "cn.manstep.phonemirrorBox.nomap", "com.suding.speedplay", "com.tlink.carplay", "com.syu.carlink", "com.carlinkit.autokit"};
 
@@ -17982,6 +18093,7 @@ public class Main extends Activity {
     private void showWeather() {
         showPanelWeather();
         if (ppanel != null) ppanel.refreshCards();
+        if (cruxDash != null) cruxDash.refreshClock();
         if (weatherBox == null) return;
         if (!prefs.getBoolean("weather_on", true) || weatherNow == null) { weatherBox.setVisibility(View.GONE); return; }
         weatherBox.setVisibility(View.VISIBLE);
