@@ -2609,3 +2609,13 @@ Te lo pedimos si escribes por un tema que ya tenías	We ask for it if you write 
 Horarios de oración	Prayer times
 Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión	Shows next prayer, Qibla compass and optional offline alerts
 Toca para abrir Z-Link	Tap to open Z-Link
+Fecha de vencimiento (licencia, seguro, inspección)	Expiry date (license, insurance, inspection)
+Fecha de vencimiento	Expiry date
+Nombre (ej. Licencia, Seguro, Inspección)	Name (e.g. License, Insurance, Inspection)
+Vencida	Expired
+Vence el {}	Expires on {}
+Tamaño de menús	Menu size
+Escala los ajustes y ventanas (útil en pantallas 1024×600)	Scales settings and dialogs (helpful on 1024×600 screens)
+Volver a la última app al encender	Resume last app on startup
+Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	Reopens the last used app after startup (ignored if a fixed startup app is set)
+No se usa: elegiste una app para abrir al encender	Unused: a fixed startup app is set

@@ -2629,3 +2629,13 @@ Travel prayer	دعاء السفر
 Time for	حان وقت صلاة
 minutes until	دقيقة حتى
 Toca para abrir Z-Link	اضغط لفتح Z-Link
+Fecha de vencimiento (licencia, seguro, inspección)	تاريخ انتهاء (رخصة، تأمين، فحص)
+Fecha de vencimiento	تاريخ الانتهاء
+Nombre (ej. Licencia, Seguro, Inspección)	الاسم (مثل الرخصة، التأمين، الفحص)
+Vencida	منتهي الصلاحية
+Vence el {}	ينتهي في {}
+Tamaño de menús	حجم القوائم
+Escala los ajustes y ventanas (útil en pantallas 1024×600)	تغيير حجم الإعدادات والنوافذ (مفيد لشاشات 1024×600)
+Volver a la última app al encender	فتح آخر تطبيق عند التشغيل
+Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	يعيد فتح آخر تطبيق مستخدم عند التشغيل (يتوقف إذا اخترت تطبيقًا ثابتًا)
+No se usa: elegiste una app para abrir al encender	غير مستخدم: تم اختيار تطبيق ثابت عند التشغيل

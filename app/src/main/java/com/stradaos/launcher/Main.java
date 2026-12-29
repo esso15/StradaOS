@@ -140,6 +140,7 @@ public class Main extends Activity {
     /** Escala de 1024x600 para Ajustes, el cajón y sus ventanas: con la barra lateral el inicio se agranda, pero
      *  esas pantallas deben conservar su tamaño (en un S23 con barra lateral Ajustes quedaba cortado arriba). */
     private float uiS = 1f;
+    private float uiScale() { return Math.max(80, Math.min(140, prefs.getInt("ui_scale", 100))) / 100f; }
     static final int[] SIM_W = {0, 1024, 1280, 1920, 2000, 1280, 768, 1080, 768};
     static final int[] SIM_H = {0, 600, 720, 720, 1200, 480, 1024, 1920, 880};   // 8: tipo Tesla con barra de clima (casi cuadrada)
 
@@ -551,6 +552,8 @@ public class Main extends Activity {
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
         OdoService.renew(this);
+        h.removeCallbacks(frontClear);
+        h.postDelayed(frontClear, FRONT_CLEAR);
         if (SystemClock.elapsedRealtime() - createdAt > 3000) { h.removeCallbacks(btTicker); h.post(btTicker); }
         front = true;
         if (winHeld) {
@@ -768,6 +771,7 @@ public class Main extends Activity {
         if (cruxDash != null) cruxDash.stop();
         if (obdDlg != null) obdDlg.stopDiscovery();
         h.removeCallbacks(idleRun);
+        h.removeCallbacks(frontClear);
         h.removeCallbacks(gpsStopRun);
         h.postDelayed(gpsStopRun, 4000);   // 2.47.2: no se apaga al instante (ver startGps)
         h.removeCallbacks(ticker);
@@ -2020,7 +2024,7 @@ public class Main extends Activity {
         // con la barra lateral en pantallas que no son tan bajas (p. ej. 1024x600) las tarjetas crecen hasta llenar
         // el alto, en vez de dejar franjas vacías arriba y abajo
         if (sideDock && H / s > dh + 1) dh = H / s;
-        uiS = Math.min(W / 1024f, H / 600f);
+        uiS = Math.min(W / 1024f, H / 600f) * uiScale();
         boardH = dh;
         ox = sideDock && railLeft ? RAIL + 8 : 0;   // la barra lateral, por defecto del lado del reproductor (el del conductor)
         // compacta (2.17, Druids07): más baja que antes (500), con menos espacio arriba y abajo
@@ -2120,7 +2124,7 @@ public class Main extends Activity {
         s = W / 720f;
         float dh = H / s;
         ex = 720 - 1024;   // negativo: lo que va pegado a la derecha se corre hacia adentro
-        uiS = s;
+        uiS = s * uiScale();
         boardH = dh;
         ox = 0;
         float dockH = noDock ? 0 : compactDock ? 88 : 144;
@@ -3034,12 +3038,16 @@ public class Main extends Activity {
     }
 
     private double taskKmLeft(org.json.JSONObject o) { return o.optDouble("lkm", 0) + o.optDouble("km", 0) - odoKm(); }
+    private static final double EXP_WARN_DAYS = 60d;
+
     private double taskDaysLeft(org.json.JSONObject o) {
+        if (o.optBoolean("exp")) return (o.optLong("ad", 0) - System.currentTimeMillis()) / 86400000d;
         return (o.optLong("ld", 0) + taskDays(o) * 86400000d - System.currentTimeMillis()) / 86400000d;
     }
 
     /** Intervalo de tiempo en días (0 = no va por tiempo). */
     private double taskDays(org.json.JSONObject o) {
+        if (o.optBoolean("exp")) return 365;
         double dd = o.optDouble("dd", 0);
         return dd > 0 ? dd : o.optDouble("mo", 0) * MONTH_MS / 86400000d;
     }
@@ -3075,6 +3083,7 @@ public class Main extends Activity {
 
     /** Qué tan cerca está (1 = recién hecho, 0 o menos = ya toca), por km o por fecha, lo que llegue primero. */
     private double taskFrac(org.json.JSONObject o) {
+        if (o.optBoolean("exp")) return (taskDaysLeft(o) - EXP_WARN_DAYS) / (365d - EXP_WARN_DAYS);
         double f = 9;
         double km = o.optDouble("km", 0), days = taskDays(o);
         if (km > 0 && prefs.contains("odo_base_km")) f = Math.min(f, taskKmLeft(o) / km);
@@ -3083,6 +3092,10 @@ public class Main extends Activity {
     }
 
     private String taskLeftText(org.json.JSONObject o) {
+        if (o.optBoolean("exp")) {
+            if (taskDaysLeft(o) <= 0) return I18n.t("Vencida");
+            return I18n.t("Vence el {}").replace("{}", I18n.sdf("d MMM yyyy").format(new Date(o.optLong("ad", 0))));
+        }
         double km = o.optDouble("km", 0), days = taskDays(o);
         boolean byKm = km > 0 && prefs.contains("odo_base_km");
         boolean useKm = byKm && (days <= 0 || taskKmLeft(o) / km <= taskDaysLeft(o) / days);
@@ -3094,6 +3107,7 @@ public class Main extends Activity {
     }
 
     private String taskEvery(org.json.JSONObject o) {
+        if (o.optBoolean("exp")) return I18n.t("Fecha de vencimiento") + ": " + I18n.sdf("d MMM yyyy").format(new Date(o.optLong("ad", 0)));
         double km = o.optDouble("km", 0);
         String a = km > 0 ? I18n.t("Cada " + fmtDist((float) km)) : "";
         long tn = taskTimeN(o);
@@ -3211,9 +3225,10 @@ public class Main extends Activity {
     }
 
     private void addTask() {
-        final String[] names = new String[MAINT_TEMPLATES.length + 1];
+        final String[] names = new String[MAINT_TEMPLATES.length + 2];
         for (int i = 0; i < MAINT_TEMPLATES.length; i++) names[i] = I18n.t(MAINT_TEMPLATES[i][1]);
-        names[MAINT_TEMPLATES.length] = I18n.t("Otro (escribe el nombre)");
+        names[MAINT_TEMPLATES.length] = I18n.t("Fecha de vencimiento (licencia, seguro, inspección)");
+        names[MAINT_TEMPLATES.length + 1] = I18n.t("Otro (escribe el nombre)");
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("Agregar mantenimiento"))
             .setItems(names, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -3226,6 +3241,12 @@ public class Main extends Activity {
                         pickIcon(tp[4], new StrCb() { public void on(String ic) {
                             try { o.put("ic", ic); } catch (Throwable ignored) { }
                             taskSchedule(o, -1);
+                        }});
+                    } else if (w == MAINT_TEMPLATES.length) {
+                        askText(I18n.t("Nombre (ej. Licencia, Seguro, Inspección)"), "", new TextCb() { public void on(String v) {
+                            if (v.trim().length() == 0) return;
+                            try { o.put("n", v.trim()).put("ic", "fact_check").put("exp", true).put("km", 0).put("mo", 0); } catch (Throwable ignored) { }
+                            pickExpiryDate(o, -1, System.currentTimeMillis() + 365L * 86400000L);
                         }});
                     } else {
                         askText(I18n.t("Nombre del mantenimiento"), "", new TextCb() { public void on(String v) {
@@ -3241,6 +3262,24 @@ public class Main extends Activity {
             }})
             .setNegativeButton(I18n.t("Cancelar"), null)
             .show();
+    }
+
+    /** Generic calendar DatePickerDialog for expiry-date maintenance items (license, inspection, insurance). */
+    private void pickExpiryDate(final org.json.JSONObject o, final int idx, long initialMs) {
+        final java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTimeInMillis(initialMs > 0 ? initialMs : System.currentTimeMillis() + 365L * 86400000L);
+        new android.app.DatePickerDialog(this, dlg(), new android.app.DatePickerDialog.OnDateSetListener() {
+            public void onDateSet(android.widget.DatePicker view, int y, int m, int d) {
+                java.util.Calendar pick = java.util.Calendar.getInstance();
+                pick.set(y, m, d, 12, 0, 0);
+                try { o.put("exp", true).put("ad", pick.getTimeInMillis()).put("km", 0).put("mo", 0); o.remove("sz"); o.remove("sd"); } catch (Throwable ignored) { }
+                List<org.json.JSONObject> l = maint();
+                if (idx >= 0 && idx < l.size()) l.set(idx, o); else l.add(o);
+                saveMaint(l);
+                toast(taskName(o) + ": " + taskLeftText(o));
+                if (settingsView != null) showSettings(settingsCat);
+            }
+        }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show();
     }
 
     /** Cada cuánto: por km, por tiempo o lo que llegue primero; después, la última vez. idx = -1 si es nueva. */
@@ -3375,6 +3414,7 @@ public class Main extends Activity {
         final List<org.json.JSONObject> l = maint();
         if (idx < 0 || idx >= l.size()) return;
         final org.json.JSONObject o = l.get(idx);
+        if (o.optBoolean("exp")) { pickExpiryDate(o, idx, o.optLong("ad", System.currentTimeMillis()) + 365L * 86400000L); return; }
         final Runnable save = new Runnable() { public void run() {
             try { o.put("ld", System.currentTimeMillis()); o.remove("sz"); o.remove("sd"); } catch (Throwable ignored) { }
             l.set(idx, o);
@@ -16982,7 +17022,7 @@ public class Main extends Activity {
     private void ask(final String key, String title, String def, final Runnable next) {
         final android.widget.EditText et = field();
         et.setSingleLine(true);
-        et.setText(prefs.getString(key, def));
+        et.setText(prefs.getString(key, I18n.t(def)));
         et.setSelection(et.getText().length());
         FrameLayout wrap = new FrameLayout(this);
         int pad = (int) (20 * s);
@@ -18230,7 +18270,7 @@ public class Main extends Activity {
         };
         hs.setHorizontalScrollBarEnabled(false);
         hs.addView(tabs, new FrameLayout.LayoutParams(-2, -1));
-        place(panel, hs, 16, 18, 688, 52);
+        place(panel, hs, 16, 18, 720 / uiScale() - 32, 52);
     }
 
     // ── piezas de diseño ──
@@ -18945,6 +18985,12 @@ public class Main extends Activity {
         LinearLayout tx = section(body, "Texto");
         segmented(tx, "Tamaño de la letra", "Para leer mejor de lejos o que quepa más", new String[]{"S", "M", "L", "XL"}, prefs.getInt("font_size", 1), new IntCb() { public void on(int i) {
             prefs.edit().putInt("font_size", i).apply(); rebuild(); showSettings(settingsCat);
+        }});
+        final int[] scVals = {80, 90, 100, 115, 130};
+        int scCur = prefs.getInt("ui_scale", 100), scIdx = 2;
+        for (int i = 0; i < scVals.length; i++) if (scVals[i] == scCur) scIdx = i;
+        segmented(tx, "Tamaño de menús", "Escala los ajustes y ventanas (útil en pantallas 1024×600)", new String[]{"80%", "90%", "100%", "115%", "130%"}, scIdx, new IntCb() { public void on(int i) {
+            prefs.edit().putInt("ui_scale", scVals[i]).apply(); rebuild(); showSettings(settingsCat);
         }});
     }
 
@@ -20252,6 +20298,11 @@ public class Main extends Activity {
                     if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
                 }});
         }
+        toggle(hm, "Volver a la última app al encender", "Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)",
+            prefs.getBoolean("resume_app", false), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("resume_app", i == 1).apply(); showSettings(settingsCat);
+            }});
+        dimLast(hm, prefs.getString("boot_app", "").length() > 0 ? I18n.t("No se usa: elegiste una app para abrir al encender") : null);
         // 2.21 (rvilonen-spec, #15): abrir una app al encender (la radio, para que empiece a sonar) y volver al inicio
         String bootApp = prefs.getString("boot_app", "");
         row(hm, "Abrir una app al encender", "StradaOS la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",
@@ -20628,7 +20679,8 @@ public class Main extends Activity {
         if (bootAppDone) return;
         bootAppDone = true;
         if (SystemClock.elapsedRealtime() > 4 * 60000L) return;
-        runBootApp(2000);
+        if (prefs.getString("boot_app", "").length() > 0) runBootApp(2000);
+        else resumeLastApp(1200);
     }
 
     /**
@@ -20643,11 +20695,32 @@ public class Main extends Activity {
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) winBoot(1500);
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
                 if (welcomeOn()) showWelcome(-1);
-                runBootApp(1500);
+                if (prefs.getString("boot_app", "").length() > 0) runBootApp(1500);
+                else resumeLastApp(1200);
             }
             screenOffAt = 0;
         }
     };
+
+    /** Opt-in resume last foreground app on boot; cleared if launcher stays in foreground for > 60s. */
+    private static final long FRONT_CLEAR = 60000L;
+    private final Runnable frontClear = new Runnable() {
+        public void run() {
+            if (resumed && hasWindowFocus() && prefs != null) prefs.edit().remove("front_app").apply();
+        }
+    };
+
+    private void resumeLastApp(long delay) {
+        final String comp = prefs.getString("front_app", "");
+        if (comp.length() == 0 || !prefs.getBoolean("resume_app", false) || !prefs.getBoolean("setup_done", false)
+            || prefs.getString("boot_app", "").length() > 0) return;
+        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);
+        h.postDelayed(new Runnable() { public void run() {
+            if (isFinishing() || !hasWindowFocus() || settingsView != null || drawer != null) return;
+            ComponentName cn = ComponentName.unflattenFromString(comp);
+            if (cn != null) launchComponent(cn);
+        }}, delay);
+    }
 
     private void runBootApp(long delay) {
         final String comp = prefs.getString("boot_app", "");
@@ -21363,8 +21436,16 @@ public class Main extends Activity {
     private void noteExternalLaunch(Intent i) {
         if (i == null) return;
         String p = i.getPackage();
-        if (p == null && i.getComponent() != null) p = i.getComponent().getPackageName();
-        if (p != null && !p.equals(getPackageName())) BootReceiver.appOpened = true;
+        ComponentName cn = i.getComponent();
+        if (p == null && cn != null) p = cn.getPackageName();
+        if (p != null && !p.equals(getPackageName())) {
+            BootReceiver.appOpened = true;
+            if (cn != null && Intent.ACTION_MAIN.equals(i.getAction()) && prefs != null
+                && !(p.contains("settings") || p.contains("packageinstaller") || p.contains("dialer")
+                    || p.contains("documentsui") || p.contains("filemanager") || p.equals("com.android.vending"))) {
+                prefs.edit().putString("front_app", cn.flattenToString()).apply();
+            }
+        }
     }
 
     @Override public void startActivity(Intent intent, Bundle options) { noteExternalLaunch(intent); NotifArt.noteLaunch(intent); super.startActivity(intent, options); }
