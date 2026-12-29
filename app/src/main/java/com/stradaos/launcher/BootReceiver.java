@@ -10,6 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     static volatile boolean appOpened;
 
     @Override public void onReceive(Context c, Intent i) {
+        OdoService.sync(c);
         if (!c.getSharedPreferences("launcher", 0).getBoolean("boot_open", false)) return;
         if (appOpened && i != null && Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
         try {
