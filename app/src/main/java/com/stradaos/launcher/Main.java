@@ -130,7 +130,8 @@ public class Main extends Activity {
     private View carCard;
     /** Columnas: x de la tarjeta del vehículo, del mapa y del reproductor, y anchos del mapa y del reproductor. */
     private float carX = 16, mapX = 328, mapW = 420, audX = 760, audW = 248;
-    private TextView topSpeedTv, topOilTv, topPrayerTv;
+    private TextView topSpeedTv, topOilTv, topPrayerTv, topVoltTv;
+    private VoltageMonitor voltMon;
     private CruxThemes.Dashboard cruxDash;
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
@@ -215,6 +216,7 @@ public class Main extends Activity {
         getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         I18n.init(this, prefs);
+        voltMon = new VoltageMonitor(this, prefs, h);
         Mirage.init(this, prefs);
         Trial.refresh(this, false);              // 2.51: interruptor de la prueba de temas (prueba.json)
         if (Trial.theme(this) != null) h.postDelayed(trialTick, 15000);
@@ -539,6 +541,7 @@ public class Main extends Activity {
         try { if (hcn != null) hcn.stop(); } catch (Throwable ignored) { }
         Odo.onChange = null;
         Odo.flush(prefs);
+        if (voltMon != null) voltMon.stop();
         Perf.stop();
         Nav.shutdownTts();
         try { LinkServer.stop(); } catch (Throwable ignored) { }
@@ -2284,6 +2287,9 @@ public class Main extends Activity {
         row.addView(pill, plp);
         topPrayerTv = PrayerUi.addTopPill(this, row, s, prefs, CIRCLE, TEXT, dlg(), wLat, wLon, new Runnable() {
             public void run() { rebuild(); }
+        });
+        topVoltTv = VoltageMonitor.addTopPill(this, row, s, prefs, CIRCLE, TEXT, dlg(), voltMon, new Runnable() {
+            public void run() { openVehiclePanel(); }
         });
         placeWrap(board, row, ox + 24, 10);
 
@@ -13327,6 +13333,9 @@ public class Main extends Activity {
         topPrayerTv = PrayerUi.addTopPill(this, row, s, prefs, Prem.pill(LIGHT), TEXT, dlg(), wLat, wLon, new Runnable() {
             public void run() { rebuild(); }
         });
+        topVoltTv = VoltageMonitor.addTopPill(this, row, s, prefs, Prem.pill(LIGHT), TEXT, dlg(), voltMon, new Runnable() {
+            public void run() { openVehiclePanel(); }
+        });
         placeWrap(board, row, 24, mapOnly ? 10 : 20);
         premTopRow = row;
 
@@ -15502,6 +15511,7 @@ public class Main extends Activity {
         updateIdleClock();
         PrayerUi.refreshTopPill(this, prefs, topPrayerTv, wLat, wLon);
         PrayerUi.checkAlert(this, prefs, wLat, wLon);
+        if (voltMon != null) voltMon.check(resumed, lastKmh, dlg(), topVoltTv, TEXT);
         if (cruxDash != null) { cruxDash.refreshClock(); cruxDash.refreshFaith(); }
         if (timeTv == null) return;
         Date now = clockDemo != null ? clockDemo : new Date();
@@ -19159,6 +19169,18 @@ public class Main extends Activity {
         row(top, "Horarios de oración", "Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión",
             Faith.modeDisplayName(Faith.mode(prefs)), new Runnable() { public void run() {
                 PrayerUi.showSettings(Main.this, prefs, dlg(), new Runnable() { public void run() { rebuild(); if (settingsView != null) showSettings(settingsCat); } });
+            }});
+        toggle(top, "Voltaje de batería arriba", "Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo",
+            prefs.getBoolean(VoltageMonitor.PREF_TOP_PILL, true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean(VoltageMonitor.PREF_TOP_PILL, i == 1).apply(); rebuild();
+            }});
+        toggle(top, "Alerta de batería baja (60 s)", "Avisa si el voltaje baja de 11,8 V durante un minuto seguido (ignora la caída al arrancar)",
+            prefs.getBoolean(VoltageMonitor.PREF_WARN_VOLT, true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean(VoltageMonitor.PREF_WARN_VOLT, i == 1).apply();
+            }});
+        toggle(top, "Proveedor MTCE_HA (stub)", "Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA",
+            prefs.getBoolean(VoltageMonitor.PREF_MTCE_STUB, false), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean(VoltageMonitor.PREF_MTCE_STUB, i == 1).apply();
             }});
     }
 
@@ -23565,6 +23587,7 @@ public class Main extends Activity {
         if (speedFromObd || !Float.isNaN(obdKmh())) showSpeed();   // velocímetro del inicio con la velocidad del escáner
         showRpm();
         crTickObd();
+        if (voltMon != null) voltMon.check(resumed, lastKmh, dlg(), topVoltTv, TEXT);
         java.util.HashSet<String> now = new java.util.HashSet<String>();
         boolean fresh = false;
         synchronized (Obd.alerts) {

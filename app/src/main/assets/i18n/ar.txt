@@ -2643,3 +2643,16 @@ Enviar desde el celular (QR)	إرسال من الهاتف (QR)
 Escanea con tu celular en la misma red Wi-Fi (sin internet).	امسح الرمز بهاتفك على نفس شبكة الواي فاي (بدون إنترنت).
 Tiempo de arranque	زمن التشغيل
 Fluidez	سلاسة الإطارات
+La batería está en {} V. Arranca el motor o apaga la pantalla. Si pasa seguido, haz revisar la batería.	جهد البطارية {} فولت. شغّل المحرك أو أطفئ الشاشة، وإذا تكرر ذلك افحص البطارية.
+Batería baja	بطارية منخفضة
+Voltaje actual	الجهد الحالي
+Sin lectura activa	لا توجد قراءة نشطة
+Alerta de batería baja (60 s)	تنبيه انخفاض البطارية (60 ثانية)
+Avisa si el voltaje baja de 11,8 V durante un minuto seguido (ignora la caída al arrancar)	ينبّه إذا بقي الجهد أقل من 11.8 فولت لمدة دقيقة متواصلة (يتجاهل هبوط التشغيل)
+Pendiente de diagnóstico	بانتظار فحص الجهاز
+Desactivado (stub)	معطّل (مؤقت)
+Voltaje de batería	جهد البطارية
+Voltaje de batería arriba	جهد البطارية في الشريط العلوي
+Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	يعرض جهد البطارية المباشر (OBD-II) في الشريط العلوي؛ اضغط لفتح لوحة السيارة
+Proveedor MTCE_HA (stub)	مزوّد MTCE_HA (مؤقت)
+Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	معطّل افتراضيًا حتى التحقق من مصدر جهد MTCE_HA على الشاشة

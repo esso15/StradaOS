@@ -2623,3 +2623,16 @@ Enviar desde el celular (QR)	Send from phone (QR)
 Escanea con tu celular en la misma red Wi-Fi (sin internet).	Scan with your phone on the same Wi-Fi network (no internet needed).
 Tiempo de arranque	Startup time
 Fluidez	Frame smoothness
+La batería está en {} V. Arranca el motor o apaga la pantalla. Si pasa seguido, haz revisar la batería.	Battery is at {} V. Start the engine or turn off the screen. If this happens often, have the battery checked.
+Batería baja	Low battery
+Voltaje actual	Current voltage
+Sin lectura activa	No live reading
+Alerta de batería baja (60 s)	Low battery alert (60 s)
+Avisa si el voltaje baja de 11,8 V durante un minuto seguido (ignora la caída al arrancar)	Alerts if voltage stays below 11.8 V for a full minute (ignores starter crank dip)
+Pendiente de diagnóstico	Awaiting on-device diagnostics
+Desactivado (stub)	Disabled (stub)
+Voltaje de batería	Battery voltage
+Voltaje de batería arriba	Top-bar battery voltage
+Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	Shows live voltage (OBD-II) in the top bar; tap to open the vehicle panel
+Proveedor MTCE_HA (stub)	MTCE_HA provider (stub)
+Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	Disabled by default until the MTCE_HA voltage source is verified on-device
