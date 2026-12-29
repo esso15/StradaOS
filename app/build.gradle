@@ -57,15 +57,17 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix '.custom'
+            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Custom' : 'StradaOS Custom']
             minifyEnabled false
             if (ksPath) signingConfig signingConfigs.release
         }
         // Versión de prueba: se instala junto a la normal (otro paquete y otro nombre). En GitHub Actions se firma
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
-            applicationIdSuffix '.debug'
+            applicationIdSuffix '.custom.debug'
             versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
+            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Custom Debug' : 'StradaOS Custom Debug']
             if (ksPath) signingConfig signingConfigs.release
         }
     }
