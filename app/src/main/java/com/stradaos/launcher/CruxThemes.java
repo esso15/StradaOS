@@ -24,10 +24,10 @@ import android.widget.TextView;
 /**
  * Crux flagship modular themes (v3.7.0):
  *  - Horizon Glass (horizon): Full-bleed live map with floating frosted-glass cards (default)
- *  - Apex Cockpit  (apex):    3-column obsidian driver cockpit (ADAS | Map+OBD | Music+Quick)
+ *  - Apex Cockpit  (apex):    3-column obsidian driver cockpit (Weather | Map+OBD | Music+Quick)
  *  - Bento Grid    (bento):   Scandinavian 2x2 rounded tile grid with left vertical dock rail
  *
- * Every slot on every theme is long-press editable to swap between ADAS, Map, OBD, Digital Cluster,
+ * Every slot on every theme is long-press editable to swap between Map, OBD, Digital Cluster,
  * Music, Faith Companion, Weather & Clock, Quick Actions, or Vehicle Card.
  */
 final class CruxThemes {
@@ -103,7 +103,7 @@ final class CruxThemes {
         c.drawRect(0, 0, w, h, p);
     }
 
-    /** Bridge back to Main so CruxThemes stays modular while reusing live Map, ADAS, Music, OBD & Faith. */
+    /** Bridge back to Main so CruxThemes stays modular while reusing live Map, Music, OBD & Faith. */
     interface Host {
         View createMapView(float w, float h);
         void setMapViewport(float l, float t, float r, float b, float H);

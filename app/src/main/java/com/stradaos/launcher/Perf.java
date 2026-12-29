@@ -13,23 +13,23 @@ import android.view.ViewTreeObserver;
 import android.view.Window;
 
 /**
- * CarLinkr: snelheidsmeting voor de diagnose. Meet hoe lang het duurt tot het startscherm er staat en hoeveel beelden
- * te laat komen. De meting stopt zelf na MAX beelden en begint opnieuw als het scherm opnieuw wordt opgebouwd (ander thema).
+ * Startup-time and FrameMetrics diagnostic helper. Measures time to first home-screen draw and late frame ratio.
+ * Stops automatically after MAX frames and resets whenever the home screen rebuilds (e.g. theme change).
  */
 final class Perf {
     private static final int MAX = 3000, MIN = 60;
-    private static final long SKIP = 5000;   // het opbouwen zelf telt niet mee als hapering
+    private static final long SKIP = 5000;   // initial layout/build frames do not count as jank
 
     private static long t0;
     static long startMs = -1;
     static volatile int frames, late;
-    private static Object meter;   // Meter, alleen vanaf Android 7
+    private static Object meter;   // Meter, API 24+ only
 
     private Perf() { }
 
     static void begin() { t0 = SystemClock.elapsedRealtime(); startMs = -1; }
 
-    /** Aanroepen als het startscherm is opgebouwd: bij het eerste beeld daarna staat de starttijd vast. */
+    /** Call once the home screen view tree is built: locks in startup time on the first pre-draw frame. */
     static void built(final Activity a, final View root) {
         if (startMs < 0 && t0 > 0) {
             root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -51,7 +51,7 @@ final class Perf {
     }
 
     static boolean known() { return frames >= MIN; }
-    /** Te late beelden in tienden van een procent. */
+    /** Late frames in tenths of a percent. */
     static int lateTenths() { int n = frames; return n == 0 ? 0 : Math.round(late * 1000f / n); }
 
     @TargetApi(24)
@@ -66,7 +66,7 @@ final class Perf {
         static Meter start(Activity a) {
             Meter m = new Meter();
             float hz = a.getWindowManager().getDefaultDisplay().getRefreshRate();
-            m.limitNs = (long) (2e9 / (hz < 20 ? 60 : hz));   // meer dan twee beelden lang = zichtbaar te laat
+            m.limitNs = (long) (2e9 / (hz < 20 ? 60 : hz));   // >2 frame intervals = visibly late
             m.w = a.getWindow();
             m.t = new HandlerThread("perf", android.os.Process.THREAD_PRIORITY_BACKGROUND);
             m.t.start();

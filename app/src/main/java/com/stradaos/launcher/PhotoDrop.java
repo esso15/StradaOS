@@ -19,8 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * StradaOS: een autofoto van de telefoon ontvangen via het eigen wifi-netwerk, zonder server of account. Luistert alleen
- * zolang de QR-code op het scherm staat, neemt precies één foto aan en alleen op het adres met de eenmalige sleutel.
+ * StradaOS: receives a car photo from a phone over the local Wi-Fi network with no cloud server or account.
+ * Listens only while the QR dialog is open (with a 3-minute idle auto-stop), accepts a single photo, and
+ * validates a one-time random token in the URL.
  */
 final class PhotoDrop {
     interface Listener { void onPhoto(File f); }
