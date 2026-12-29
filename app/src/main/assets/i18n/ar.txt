@@ -2602,3 +2602,29 @@ Faltan temas por activar	توجد سمات تحتاج إلى تفعيل
 Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	عادت إعداداتك. بقي تفعيل: {}.\n\nفُعّلت بالمعرّف {1} ومعرّف هذه الشاشة الآن {2}. يتغيّر المعرّف عند إعادة ضبط المصنع أو عند نقل النسخة إلى شاشة أخرى.\n\nراسلنا من stradaos.org (اتصل بنا) بالمعرّفين وسنفعّلها من جديد مجانًا.
 ID de esta pantalla	معرّف هذه الشاشة
 Te lo pedimos si escribes por un tema que ya tenías	نطلبه إذا راسلتنا بشأن سمة كانت لديك
+Horarios de oración	مواقيت الصلاة
+Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión	يعرض الصلاة القادمة واتجاه القبلة وتنبيهات اختيارية بدون إنترنت
+Prayer times	مواقيت الصلاة
+Fajr	الفجر
+Sunrise	الشروق
+Dhuhr	الظهر
+Asr	العصر
+Maghrib	المغرب
+Isha	العشاء
+Jumu'ah	الجمعة
+Qibla	القبلة
+Kaaba	الكعبة
+Calculation method	طريقة الحساب
+Asr madhab	مذهب العصر
+Timezone	المنطقة الزمنية
+Device timezone	توقيت الجهاز
+Prayer alert (opt-in)	تنبيه الصلاة (اختياري)
+Chime (ducks audio)	نغمة (تخفض الصوت)
+Voice (ducks audio)	صوت (يخفض الصوت)
+Pre-alert	تنبيه مسبق
+At prayer time	عند وقت الصلاة
+Top bar pill	شريط علوي
+Hijri date offset	تعديل التاريخ الهجري
+Travel prayer	دعاء السفر
+Time for	حان وقت صلاة
+minutes until	دقيقة حتى

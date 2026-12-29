@@ -130,7 +130,7 @@ public class Main extends Activity {
     private View carCard;
     /** Columnas: x de la tarjeta del vehículo, del mapa y del reproductor, y anchos del mapa y del reproductor. */
     private float carX = 16, mapX = 328, mapW = 420, audX = 760, audW = 248;
-    private TextView topSpeedTv, topOilTv;
+    private TextView topSpeedTv, topOilTv, topPrayerTv;
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
     private ImageView wifiIc, btIc;
@@ -2271,6 +2271,9 @@ public class Main extends Activity {
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openNavMenu(); } });
         topNavPill = pill;
         row.addView(pill, plp);
+        topPrayerTv = PrayerUi.addTopPill(this, row, s, prefs, CIRCLE, TEXT, dlg(), wLat, wLon, new Runnable() {
+            public void run() { rebuild(); }
+        });
         placeWrap(board, row, ox + 24, 10);
 
         LinearLayout right = new LinearLayout(this);
@@ -4368,6 +4371,7 @@ public class Main extends Activity {
         if (l != null && !validLoc(l)) return;
         if (l != null) {
             wLat = l.getLatitude(); wLon = l.getLongitude();
+            Prayer.saveCoord(prefs, wLat, wLon, l.getBearing(), l.hasBearing());
             Nav.noteFix(l);   // rumbo del carro: las rutas pedidas desde aquí salen hacia adelante
             if (Nav.active != null) {
                 Nav.onLocation(this, l, useMph(), new Runnable() {
@@ -13255,6 +13259,9 @@ public class Main extends Activity {
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openNavMenu(); } });
         topNavPill = pill;
         row.addView(pill, plp);
+        topPrayerTv = PrayerUi.addTopPill(this, row, s, prefs, Prem.pill(LIGHT), TEXT, dlg(), wLat, wLon, new Runnable() {
+            public void run() { rebuild(); }
+        });
         placeWrap(board, row, 24, mapOnly ? 10 : 20);
         premTopRow = row;
 
@@ -15427,6 +15434,8 @@ public class Main extends Activity {
 
     private void updateClock() {
         updateIdleClock();
+        PrayerUi.refreshTopPill(this, prefs, topPrayerTv, wLat, wLon);
+        PrayerUi.checkAlert(this, prefs, wLat, wLon);
         if (timeTv == null) return;
         Date now = clockDemo != null ? clockDemo : new Date();
         String fmt = prefs.getString("clock", "auto");
@@ -19022,6 +19031,10 @@ public class Main extends Activity {
         segmented(top, "Formato de hora", null, new String[]{"Auto", "12 h", "24 h"}, "12".equals(ck) ? 1 : "24".equals(ck) ? 2 : 0,
             new IntCb() { public void on(int i) {
                 prefs.edit().putString("clock", i == 1 ? "12" : i == 2 ? "24" : "auto").apply(); updateClock(); showSettings(settingsCat);
+            }});
+        row(top, "Horarios de oración", "Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión",
+            Faith.modeDisplayName(Faith.mode(prefs)), new Runnable() { public void run() {
+                PrayerUi.showSettings(Main.this, prefs, dlg(), new Runnable() { public void run() { rebuild(); if (settingsView != null) showSettings(settingsCat); } });
             }});
     }
 
