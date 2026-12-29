@@ -68,7 +68,7 @@ public class LiveMapView extends View {
     private static final int FRAME_MS = 33;   // ~30 cuadros por segundo mientras se mueve
     private static final long TRAFFIC_TTL_MS = 240000L; // refresco cada 4 minutos
     static volatile int trafficGen;
-    public static void clearTrafficCache() { trafficGen++; mem.evictAll(); }
+    public static void clearTrafficCache() { trafficGen++; trafficFails = 0; trafficBackoffUntil = 0; mem.evictAll(); }
 
     // ── mapa sin conexión (archivo .map), compartido entre vistas ──
     static OfflineMap fileMap;
@@ -2466,11 +2466,21 @@ public class LiveMapView extends View {
         return (int) ((trafficGen + (System.currentTimeMillis() / TRAFFIC_TTL_MS)) & 7L);
     }
 
+    private static volatile int trafficFails;
+    private static volatile long trafficBackoffUntil;
+
+    /** Resolves TomTom API key: user Settings preference first, then optional local.properties BuildConfig fallback. */
+    static String tomtomKey(android.content.SharedPreferences p) {
+        String key = p != null ? p.getString("tomtom_key", "").trim() : "";
+        if (key.length() == 0 && BuildConfig.TOMTOM_API_KEY != null) key = BuildConfig.TOMTOM_API_KEY.trim();
+        return key;
+    }
+
     public String trafficTpl() {
         if (sp == null || !sp.getBoolean("map_traffic", false)) return null;
         String custom = sp.getString("traffic_url", "").trim();
         if (custom.length() > 0) return custom;
-        String key = sp.getString("tomtom_key", "").trim();
+        String key = tomtomKey(sp);
         if (key.length() == 0) return null;
         try {
             String ek = java.net.URLEncoder.encode(key, "UTF-8");
@@ -2493,17 +2503,25 @@ public class LiveMapView extends View {
             if (b != null) return b;
         }
         if (offline()) return null;
+        if (now < trafficBackoffUntil) return null;
         try {
             String url = tpl.replace("{z}", String.valueOf(z)).replace("{x}", String.valueOf(x)).replace("{y}", String.valueOf(y));
             byte[] data = Net.get(url, 6000);
             Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length);
             if (b != null) {
+                trafficFails = 0;
+                trafficBackoffUntil = 0;
                 FileOutputStream os = new FileOutputStream(f);
                 os.write(data);
                 os.close();
                 return b;
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            if (++trafficFails >= 3) {
+                trafficBackoffUntil = System.currentTimeMillis() + 90000L;
+                trafficFails = 0;
+            }
+        }
         return null;
     }
 

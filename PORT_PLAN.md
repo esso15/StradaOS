@@ -31,16 +31,12 @@ Inspected `app/src/main/java/com/stradaos/launcher/Prem.java`, `Main.java`, `Lic
 
 ## 2. `Crux` — Live Traffic Audit
 
-Verified in `nothanks91/Crux`:
-- **Map tile overlay:** `app/src/main/java/com/crux/launcher/LiveMapView.java`
-  - Adds tile layer `L_TRAFFIC = 3`, `TRAFFIC_TTL_MS = 240000L` (4-minute TTL cache on disk as `tr_{l|d}_{hash}_{z}_{x}_{y}.png`), `trafficGen` + `clearTrafficCache()`, `trafficEpochPv()`, `trafficTpl()`, `getTraffic()`, and `fetchTrafficTile()`.
-  - Uses TomTom Traffic Flow Tiles v4 (`relative0` / `relative0-dark`, 256 px PNG) or a user-configured custom `{z}/{x}/{y}` tile URL (`traffic_url`).
-  - Only requests traffic tiles at zoom `>= 11`, respects `offline()`, and catches network failures without tripping `netOffline` on the base map.
-- **Traffic-aware routing & incidents (optional when TomTom key is present):** `app/src/main/java/com/crux/launcher/Nav.java`
-  - Adds `Route.trafficDelayS`, `Nav.trafficDelayS`, `fetchTomTomList()`, `parseTomTomList()`, `parseTomTomSingle()`, and `fetchTomTomIncidents()` (falls back cleanly to StradaOS's OSRM / offline `.map` routing when offline or when no API key is configured).
-- **Settings UI:** `Main.java` (`C_MAP` / Navigation settings)
-  - Toggle `map_traffic` ("Live traffic"), editable `tomtom_key` ("TomTom API key"), optional `traffic_url` ("Custom traffic tile URL").
-  - Also supports `BuildConfig.TOMTOM_API_KEY` loaded from `local.properties` (`tomtom.api.key=...`) as default fallback if preference is empty.
+Verified in `nothanks91/Crux` and cross-checked against `StradaOS` v2.60.0:
+- **Upstream parity finding:** `StradaOS` v2.60.0 **already** contains the core `LiveMapView` TomTom flow tile layer (`L_TRAFFIC = 3`, `TRAFFIC_TTL_MS = 240000L`, `fetchTrafficTile()`) and `Nav.java` TomTom routing + incidents.
+- **Genuinely useful improvements ported in Commit 2:**
+  1. **Always-visible Map settings (from `Crux`):** In upstream `StradaOS` v2.60.0, `map_traffic`, `tomtom_key`, and `traffic_url` were hidden inside `if (navIn)` (built-in nav only). Exposing them outside `if (navIn)` lets drivers use the live traffic overlay on the launcher map even when using Waze/Google Maps.
+  2. **`local.properties` / `BuildConfig.TOMTOM_API_KEY` fallback:** Optional build-time key injection via `local.properties` (`tomtom.api.key=...`) with runtime user Settings override (never hardcoded).
+  3. **Graceful offline/failure backoff:** Adds a 90-second cooldown (`trafficBackoffUntil`) after 3 consecutive traffic tile failures so offline head units or invalid keys do not spam requests on every pan.
 - **Dependencies / Permissions:** Pure Java (`HttpURLConnection` via `Net.get()`). Zero new Gradle dependencies or manifest permissions required.
 
 ---

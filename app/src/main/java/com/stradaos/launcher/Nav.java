@@ -761,7 +761,7 @@ public class Nav {
                 boolean useTraffic = sp != null && sp.getBoolean("map_traffic", false);
                 boolean checkIncidents = sp != null && sp.getBoolean("nav_incidents", false);
                 boolean checkCameras = sp != null && sp.getBoolean("nav_speed_cams", false);
-                String ttKey = sp != null ? sp.getString("tomtom_key", "").trim() : "";
+                String ttKey = LiveMapView.tomtomKey(sp);
                 String customOsrm = sp != null ? normalizeOsrmBase(sp.getString("nav_route_url", "")) : null;
 
                 List<Route> routes = null;

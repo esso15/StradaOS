@@ -19437,17 +19437,17 @@ public class Main extends Activity {
             toggle(nv, "Voz de navegación", "Indicaciones paso a paso habladas durante el recorrido", prefs.getBoolean("nav_voice", true), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("nav_voice", i == 1).apply(); showSettings(settingsCat);
             }});
-            toggle(nv, "Tráfico en vivo", "Muestra congestión en el mapa y evita trancones (usa clave gratis de TomTom)", prefs.getBoolean("map_traffic", false), new IntCb() { public void on(int i) {
-                prefs.edit().putBoolean("map_traffic", i == 1).apply();
-                LiveMapView.clearTrafficCache();
-                if (liveMap != null) liveMap.invalidate();
-                showSettings(settingsCat);
-            }});
-            String ttKey = prefs.getString("tomtom_key", "").trim();
-            row(nv, "Clave gratis de TomTom", "Para capas de tráfico y rutas con tráfico (regístrate gratis en developer.tomtom.com)",
-                ttKey.length() > 0 ? "Configurada" : "Ninguna",
-                edit("tomtom_key", "Clave API gratis de TomTom", ""));
         }
+        toggle(nv, "Tráfico en vivo", "Muestra congestión en el mapa y evita trancones (usa clave gratis de TomTom)", prefs.getBoolean("map_traffic", false), new IntCb() { public void on(int i) {
+            prefs.edit().putBoolean("map_traffic", i == 1).apply();
+            LiveMapView.clearTrafficCache();
+            if (liveMap != null) liveMap.invalidate();
+            showSettings(settingsCat);
+        }});
+        String ttKey = LiveMapView.tomtomKey(prefs);
+        row(nv, "Clave gratis de TomTom", "Para capas de tráfico y rutas con tráfico (regístrate gratis en developer.tomtom.com)",
+            ttKey.length() > 0 ? "Configurada" : "Ninguna",
+            edit("tomtom_key", "Clave API gratis de TomTom", ""));
         LinearLayout m = mo;
         // #86 (RGalindo2004): modo del mapa aparte del de la interfaz (p. ej. menús siempre oscuros y el mapa claro de día)
         final String[] mapModes = {"same", "dark", "light", "auto", "system"};
@@ -19536,9 +19536,9 @@ public class Main extends Activity {
         }});
         row(m, "Fuente del mapa (avanzado)", "URL propia con {z}/{x}/{y}", prefs.getString("map_url", "").length() > 0 ? "Personalizada" : "Automática",
             edit("map_url", "URL de teselas {z}/{x}/{y} (vacío = automático)", ""));
+        row(m, "Capa de tráfico propia (avanzado)", "URL transparente de tráfico con {z}/{x}/{y}", prefs.getString("traffic_url", "").trim().length() > 0 ? "Personalizada" : "Automática",
+            edit("traffic_url", "URL capa de tráfico {z}/{x}/{y} (vacío = automático)", ""));
         if (navIn) {
-            row(m, "Capa de tráfico propia (avanzado)", "URL transparente de tráfico con {z}/{x}/{y}", prefs.getString("traffic_url", "").trim().length() > 0 ? "Personalizada" : "Automática",
-                edit("traffic_url", "URL capa de tráfico {z}/{x}/{y} (vacío = automático)", ""));
             row(m, "Servidor de rutas OSRM (avanzado)", "URL propia compatible con OSRM (vacío = automático)",
                 prefs.getString("nav_route_url", "").trim().length() > 0 ? "Personalizada" : "Automática",
                 edit("nav_route_url", "URL servidor OSRM (vacío = automático)", ""));
