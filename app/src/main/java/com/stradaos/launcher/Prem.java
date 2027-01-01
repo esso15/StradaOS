@@ -10,13 +10,18 @@ import android.graphics.Canvas;
 final class Prem {
     private Prem() { }
 
-    static final String[] IDS = {Aurora.ID, Cobalto.ID, Arco.ID, Faro.ID, Carbono.ID, Cards.ID, Cockpit.ID, Mirage.ID, Cristal.ID, Halo.ID};
+    static final String[] IDS = {Aurora.ID, Cobalto.ID, Arco.ID, Faro.ID, Carbono.ID, Cards.ID, Cockpit.ID, Mirage.ID, Cristal.ID, Halo.ID, CruxThemes.HORIZON, CruxThemes.APEX, CruxThemes.BENTO};
     static String style = Aurora.ID;
 
-    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Cards.ID.equals(id) || Cockpit.ID.equals(id) || Mirage.ID.equals(id) || Cristal.ID.equals(id) || Halo.ID.equals(id) || Arco.ID.equals(id); }
+    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Cards.ID.equals(id) || Cockpit.ID.equals(id) || Mirage.ID.equals(id) || Cristal.ID.equals(id) || Halo.ID.equals(id) || Arco.ID.equals(id) || CruxThemes.isCrux(id); }
+
+    /** Custom PX5 build: unlocks all Category (A) local client-side themes while preserving original StradaOS names. */
+    static final boolean ENABLE_ALL_LOCAL_FEATURES = true;
+
+    static boolean localFeatureUnlocked(String id) { return ENABLE_ALL_LOCAL_FEATURES && known(id); }
 
     /** Temas premium que se regalan a todos (lanzamiento de la 2.24). Los que vengan después se desbloquean con una donación (Fase 3). */
-    static boolean free(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Arco.ID.equals(id); }   // 2.55: Arco también es gratis
+    static boolean free(String id) { return localFeatureUnlocked(id) || Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Arco.ID.equals(id); }   // 2.55: Arco también es gratis
     /** Cuántos temas se desbloquean con donación. Con dos o más, la app ofrece sola el paquete de 8 USD por dos temas. */
     static int paidCount() {
         int n = 0;
@@ -39,13 +44,26 @@ final class Prem {
     static boolean cristal() { return Cristal.ID.equals(style); }
     /** Halo (2.57): fondo de degradado, velocímetro de aro y dos apps a la vez; también arma todo con sus piezas. */
     static boolean halo() { return Halo.ID.equals(style); }
+    /** Lightweight modular 2D themes ported from Crux (Horizon Glass, Apex Cockpit, Bento Grid; ADAS-free). */
+    static boolean crux() { return CruxThemes.isCrux(style); }
     /** Faro, Carbono, Premium Cards y Sport Cockpit comparten el mapa limpio y las piezas de las tarjetas. */
     static boolean faroFam() { return faro() || carb() || cards() || cockpit() || arco(); }
     /** Solo Aurora tiene «Solo mapa» (Cobalto y Faro son fijos). */
     static boolean mapOnlyOk() { return Aurora.ID.equals(style); }
 
-    static String name(String id) { return Halo.ID.equals(id) ? "Halo" : Arco.ID.equals(id) ? "Arco" : Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : Cards.ID.equals(id) ? "Premium Cards" : Cockpit.ID.equals(id) ? "Sport Cockpit" : Mirage.ID.equals(id) ? "Mirage Glass" : Cristal.ID.equals(id) ? "Cristal" : "Aurora"; }
+    static String name(String id) {
+        if (CruxThemes.HORIZON.equals(id)) return "Horizon Glass";
+        if (CruxThemes.APEX.equals(id)) return "Apex Cockpit";
+        if (CruxThemes.BENTO.equals(id)) return "Bento Grid";
+        return Halo.ID.equals(id) ? "Halo" : Arco.ID.equals(id) ? "Arco" : Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : Cards.ID.equals(id) ? "Premium Cards" : Cockpit.ID.equals(id) ? "Sport Cockpit" : Mirage.ID.equals(id) ? "Mirage Glass" : Cristal.ID.equals(id) ? "Cristal" : "Aurora";
+    }
     static String desc(String id) {
+        if (CruxThemes.HORIZON.equals(id))
+            return "Full-bleed live navigation map with floating translucent cards (Prayer/Faith, Digital OBD Cluster, Music) and a compact 5-icon dock pill. Long-press any card to swap its widget.";
+        if (CruxThemes.APEX.equals(id))
+            return "3-column obsidian cockpit: Weather/Clock on the left, live map + 4-metric OBD telemetry bar in the center, Music + 2×2 quick launch tiles on the right. Every card is editable.";
+        if (CruxThemes.BENTO.equals(id))
+            return "Minimalist 2×2 rounded card grid with a slim left vertical dock rail: live Map, Prayer/Faith, OBD-II telemetry, and Music player. Long-press any tile to swap its module.";
         if (Halo.ID.equals(id))
             return "Dos apps a la vez, cada una en su tarjeta: desde la barra eliges cuál va en cada lado, las muestras, las escondes, las cambias de lado o las pones una sobre otra. En una tarjeta también puedes poner el mapa de StradaOS o los videos de tu memoria. Sin tarjetas queda un tablero limpio: el velocímetro de aro iluminado con tu color, la hora en puntos, los datos de tu viaje o del motor, tus mantenimientos y la música, sobre un degradado que cambia de día, de tarde y de noche. Las apps en tarjetas necesitan Android 9 o más nuevo con ventanas libres; en las demás pantallas, las tarjetas muestran el mapa y los videos de StradaOS.";
         if (Arco.ID.equals(id))
@@ -67,7 +85,7 @@ final class Prem {
             : "Fondo con un arco de color difuminado y granulado, tarjetas translúcidas, la hora en grande con música, vehículo y clima arriba, el mapa a lo ancho y una barra tipo píldora. El botón «Solo mapa» agranda el mapa.";
     }
 
-    static int base(boolean l) { return halo() ? Halo.base(l) : cristal() ? Cristal.base(l) : mirage() ? Mirage.base(l) : faroFam() ? Faro.base(l) : cob() ? Cobalto.base(l) : Aurora.base(l); }
+    static int base(boolean l) { return crux() ? CruxThemes.base(style, l) : halo() ? Halo.base(l) : cristal() ? Cristal.base(l) : mirage() ? Mirage.base(l) : faroFam() ? Faro.base(l) : cob() ? Cobalto.base(l) : Aurora.base(l); }
     static int glass(boolean l) { return faroFam() ? Faro.glass(l) : cob() ? Cobalto.glassTop(l) : Aurora.glass(l); }
     static int glassEdge(boolean l) { return faroFam() ? Faro.glassEdge(l) : cob() ? Cobalto.glassEdge(l) : Aurora.glassEdge(l); }
     static int pill(boolean l) { return faroFam() ? Faro.pill(l) : cob() ? Cobalto.pill(l) : Aurora.pill(l); }
@@ -110,7 +128,8 @@ final class Prem {
             return b;
         }
         Canvas c = new Canvas(b);
-        if (halo()) Halo.paint(c, bw, bh, light);
+        if (crux()) CruxThemes.paintBg(c, bw, bh, style, light, accent);
+        else if (halo()) Halo.paint(c, bw, bh, light);
         else if (arco()) Arco.paint(c, bw, bh, light, accent);
         else if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
         else if (cards()) Cards.paint(c, bw, bh, light, accent);
@@ -118,7 +137,7 @@ final class Prem {
         else if (faro()) Faro.paint(c, bw, bh, light, accent);
         else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
         else Aurora.paint(c, bw, bh, light, accent);
-        if (arco()) { /* liso */ }
+        if (arco() || crux()) { /* liso */ }
         else if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
         else if (cards()) Aurora.grain(b, Cards.grain(light));
         else if (carb()) Carbono.texture(b, light);

@@ -27,9 +27,20 @@ trialFile.parentFile.mkdirs()
 def trialSrc = "package com.stradaos.launcher;\n\n/** Generado por app/build.gradle: no se edita ni se sube al repositorio. */\nfinal class TrialKey {\n    private TrialKey() { }\n    static final String K = \"" + trialKey + "\";\n}\n"
 if (!trialFile.exists() || trialFile.text != trialSrc) trialFile.text = trialSrc
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def tomtomApiKey = (localProps.getProperty('tomtom.api.key') ?: '').replace('\\', '\\\\').replace('"', '\\"')
+
 android {
     namespace 'com.stradaos.launcher'
     compileSdk play ? 36 : 35
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId 'com.stradaos.launcher'
@@ -40,6 +51,7 @@ android {
         versionCode 100
         versionName '2.60.0'
         manifestPlaceholders = [appLabel: 'StradaOS']
+        buildConfigField 'String', 'TOMTOM_API_KEY', "\"${tomtomApiKey}\""
     }
 
     signingConfigs {
@@ -57,15 +69,17 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix '.custom'
+            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Custom' : 'StradaOS Custom']
             minifyEnabled false
             if (ksPath) signingConfig signingConfigs.release
         }
         // Versión de prueba: se instala junto a la normal (otro paquete y otro nombre). En GitHub Actions se firma
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
-            applicationIdSuffix '.debug'
+            applicationIdSuffix '.custom.debug'
             versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
+            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Custom Debug' : 'StradaOS Custom Debug']
             if (ksPath) signingConfig signingConfigs.release
         }
     }

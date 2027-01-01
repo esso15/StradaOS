@@ -258,7 +258,7 @@ public class MediaWatcher {
                 MediaMetadata md = m.getMetadata();
                 if (md != null) {
                     String t = md.getString(MediaMetadata.METADATA_KEY_TITLE), a = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
-                    if (t != null || a != null) song = "«" + t + "» — " + a;
+                    if (t != null || a != null) song = "«" + Main.nn(t) + "» — " + Main.nn(a);
                 }
             } catch (Throwable ignored) { }
             sb.append("\n  ").append(cur ? "* " : "· ").append(m.getPackageName()).append(": ").append(st).append(", ").append(song);
@@ -394,6 +394,19 @@ public class MediaWatcher {
                 Bitmap art = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
                 if (art == null) art = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
                 if (art == null) art = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+                if (art != null) art = MusicUi.downsample(art, MusicUi.MAX_ART_PX);
+                String artUri = null;
+                if (art == null) {
+                    artUri = m.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI);
+                    if (artUri == null) artUri = m.getString(MediaMetadata.METADATA_KEY_ART_URI);
+                    if (artUri == null) artUri = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI);
+                }
+                String curPkg = null;
+                try { curPkg = current.getPackageName(); } catch (Throwable ignored) { }
+                if (art == null && curPkg != null) art = MediaListener.artForPackage(curPkg);
+                if (art == null && (artUri != null || (!noSong && t.title != null && !isBtOrRadio(curPkg, t.source)))) {
+                    fetchArtAsync(curPkg, artUri, t.title, t.artist);
+                }
                 t.art = art;
                 t.artSet = true;
             }
@@ -411,6 +424,70 @@ public class MediaWatcher {
         // en pausa y sin canción: no se muestra nada (si otra fuente puso una canción, showTrack no la borra)
         if (noSong && !Boolean.TRUE.equals(t.playing)) { t.clear = true; t.artSet = true; }
         listener.onTrack(t);
+    }
+
+    private String lastArtReqKey = "";
+
+    private static boolean isBtOrRadio(String pkg, String src) {
+        String p = pkg != null ? pkg.toLowerCase(java.util.Locale.US) : "";
+        String s = src != null ? src.toLowerCase(java.util.Locale.US) : "";
+        return p.contains("bluetooth") || p.contains("btmusic") || p.contains("radio")
+            || s.contains("bluetooth") || s.contains("radio") || ZLINK_SRC.equals(src);
+    }
+
+    /** Called by MediaListener when a media notification posts fresh artwork for pkg. */
+    static void onNotifArt(final String pkg) {
+        final MediaWatcher w = instance;
+        if (w == null || pkg == null) return;
+        w.ui.post(new Runnable() {
+            public void run() {
+                try {
+                    if (w.current != null && pkg.equals(w.current.getPackageName())) w.emit();
+                } catch (Throwable ignored) { }
+            }
+        });
+    }
+
+    /** Decodes local URI or queries MediaStore off the UI thread, then updates the active track cleanly. */
+    private void fetchArtAsync(final String pkg, final String artUri, final String title, final String artist) {
+        final String reqKey = Main.nn(pkg) + "|" + Main.nn(artUri) + "|" + Main.nn(title) + "|" + Main.nn(artist);
+        if (reqKey.equals(lastArtReqKey)) return;
+        lastArtReqKey = reqKey;
+        new Thread(new Runnable() {
+            public void run() {
+                Bitmap b = null;
+                if (artUri != null) b = MusicUi.decodeLocalUri(ctx, artUri, MusicUi.MAX_ART_PX);
+                if (b == null && title != null) b = MusicUi.lookupLocalTrackArt(ctx, title, artist, MusicUi.MAX_ART_PX);
+                if (b == null) return;
+                final Bitmap ready = b;
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (current == null || !reqKey.equals(lastArtReqKey)) return;
+                        NowPlaying.Track upd = new NowPlaying.Track();
+                        upd.origin = "ms";
+                        upd.title = title;
+                        upd.artist = artist;
+                        upd.art = ready;
+                        upd.artSet = true;
+                        listener.onTrack(upd);
+                    }
+                });
+            }
+        }, "StradaArtDecode").start();
+    }
+
+    /** Returns live MediaSession queue items when exposed by the active player, or null. */
+    List<MediaSession.QueueItem> getQueue() {
+        MediaController c = current;
+        if (c == null) return null;
+        try { return c.getQueue(); } catch (Throwable e) { return null; }
+    }
+
+    /** Skips to a specific queue item ID in the active MediaController session. */
+    boolean skipToQueueItem(long queueId) {
+        MediaController c = current;
+        if (c == null) return false;
+        try { c.getTransportControls().skipToQueueItem(queueId); return true; } catch (Throwable e) { return false; }
     }
 
     // ── 2.55.2 (Phil Gable): pantallas TW / Topway (com.tw.bt) con una app de música instalada EN LA PANTALLA (Apple

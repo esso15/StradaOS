@@ -2606,3 +2606,86 @@ Faltan temas por activar	Some themes still need activating
 Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	Your settings are back. Still to activate: {}.\n\nThey were activated with ID {1} and this screen now has ID {2}. The ID changes after a factory reset or when you move the backup to another screen.\n\nWrite to us at stradaos.org (Contact) with both IDs and we will activate them again at no cost.
 ID de esta pantalla	This screen's ID
 Te lo pedimos si escribes por un tema que ya tenías	We ask for it if you write about a theme you already had
+Horarios de oración	Prayer times
+Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión	Shows next prayer, Qibla compass and optional offline alerts
+Toca para abrir Z-Link	Tap to open Z-Link
+Fecha de vencimiento (licencia, seguro, inspección)	Expiry date (license, insurance, inspection)
+Fecha de vencimiento	Expiry date
+Nombre (ej. Licencia, Seguro, Inspección)	Name (e.g. License, Insurance, Inspection)
+Vencida	Expired
+Vence el {}	Expires on {}
+Tamaño de menús	Menu size
+Escala los ajustes y ventanas (útil en pantallas 1024×600)	Scales settings and dialogs (helpful on 1024×600 screens)
+Volver a la última app al encender	Resume last app on startup
+Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	Reopens the last used app after startup (ignored if a fixed startup app is set)
+No se usa: elegiste una app para abrir al encender	Unused: a fixed startup app is set
+Enviar desde el celular (QR)	Send from phone (QR)
+Escanea con tu celular en la misma red Wi-Fi (sin internet).	Scan with your phone on the same Wi-Fi network (no internet needed).
+Tiempo de arranque	Startup time
+Fluidez	Frame smoothness
+La batería está en {} V. Arranca el motor o apaga la pantalla. Si pasa seguido, haz revisar la batería.	Battery is at {} V. Start the engine or turn off the screen. If this happens often, have the battery checked.
+Batería baja	Low battery
+Voltaje actual	Current voltage
+Sin lectura activa	No live reading
+Alerta de batería baja (60 s)	Low battery alert (60 s)
+Avisa si el voltaje baja de 11,8 V durante un minuto seguido (ignora la caída al arrancar)	Alerts if voltage stays below 11.8 V for a full minute (ignores starter crank dip)
+Pendiente de diagnóstico	Awaiting on-device diagnostics
+Desactivado (stub)	Disabled (stub)
+Voltaje de batería	Battery voltage
+Voltaje de batería arriba	Top-bar battery voltage
+Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	Shows live voltage (OBD-II) in the top bar; tap to open the vehicle panel
+Proveedor MTCE_HA (stub)	MTCE_HA provider (stub)
+Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	Disabled by default until the MTCE_HA voltage source is verified on-device
+TPMS (Presión de llantas)	TPMS (Tire Pressure)
+TPMS en vivo	TPMS live
+App TPMS cerrada · Toca para abrir	TPMS app closed · Tap to open
+Toca para abrir app TPMS	Tap to launch TPMS app
+Sin señal TPMS configurada	No live TPMS feed configured
+USB / Broadcast en espera de diagnóstico	USB / Broadcast awaiting diagnostics
+App TPMS	TPMS app
+En ejecución	Running
+Cerrada	Closed
+IDs de sensores (auto mirando arriba)	Sensor IDs (car facing UP)
+Delantera izq.	Front Left
+Delantera der.	Front Right
+Trasera izq.	Rear Left
+Trasera der.	Rear Right
+Unidad	Unit
+Alerta baja (bar)	Low alert (bar)
+Temp. máx (°C)	Max temp (°C)
+Vincular app TPMS…	Bind TPMS app…
+Aviso cierre	Closed warning
+Abrir app TPMS	Launch TPMS app
+No se pudo abrir la app TPMS	Could not launch TPMS app
+Elegir app TPMS	Choose TPMS app
+Widget inferior derecho	Bottom-right widget
+Cambia la tarjeta sobre los accesos rápidos en Premium Cards (también con toque largo)	Switches the card above quick shortcuts in Premium Cards (also available via long-press)
+Mantenimiento	Maintenance
+Voltaje de batería / OBD-II	Battery Voltage / OBD-II
+Acceso directo de app	App Shortcut
+Voltaje normal	Normal voltage
+Toca para abrir · Mantén para cambiar	Tap to open · Hold to change
+Toca para elegir una app	Tap to pick an app
+Cambiar app	Change app
+Elegir app	Choose app
+Toca para abrir	Tap to open
+En	In
+Música local	Local Music
+Música local (biblioteca)	Local Music (library)
+App de música	Music App
+Radio FM	FM Radio
+Lista de reproducción	Playlist
+Biblioteca	Library
+El reproductor externo no comparte su lista. Puedes usar la biblioteca local de StradaOS.	The external player does not expose its playlist. You can use StradaOS's built-in local library.
+Abrir biblioteca local	Open local library
+Canciones	Tracks
+Carpetas	Folders
+Favoritos	Favorites
+No se encontraron archivos de audio locales (verifica el permiso de almacenamiento).	No local audio files found (check storage permission).
+pistas	tracks
+Aún no tienes favoritos. Toca ♡ en una canción.	No favorites yet. Tap ♡ on a track.
+Biblioteca local	Local Library
+Escaneando…	Scanning…
+Mostrar barra de estado del sistema	Show system status bar
+Mantiene visible la barra superior de Android (muestra el voltaje 14,4 V y notificaciones en equipos MTCE)	Keeps Android's top status bar visible (shows stock 14.4 V voltage and notifications on MTCE head units)
+Actualizar	Refresh

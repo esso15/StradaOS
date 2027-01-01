@@ -68,7 +68,7 @@ public class LiveMapView extends View {
     private static final int FRAME_MS = 33;   // ~30 cuadros por segundo mientras se mueve
     private static final long TRAFFIC_TTL_MS = 240000L; // refresco cada 4 minutos
     static volatile int trafficGen;
-    public static void clearTrafficCache() { trafficGen++; mem.evictAll(); }
+    public static void clearTrafficCache() { trafficGen++; trafficFails = 0; trafficBackoffUntil = 0; mem.evictAll(); }
 
     // ── mapa sin conexión (archivo .map), compartido entre vistas ──
     static OfflineMap fileMap;
@@ -925,6 +925,18 @@ public class LiveMapView extends View {
         return e.getClass().getSimpleName();
     }
 
+    /**
+     * Cherry-picked from CarLinkrOS (f113473): returns true if the change would move less than 0.5 px and 0.33 deg,
+     * avoiding continuous 30fps map redraws while the vehicle is stationary.
+     */
+    private boolean still(double la, double lo) {
+        double px = 512 * Math.pow(2, Math.max(zoom, zv)) / 360;
+        double cos = Math.max(0.05, Math.cos(Math.toRadians(la)));
+        if (Math.abs(lo - dLon) * px > 0.5 || Math.abs(la - dLat) / cos * px > 0.5) return false;
+        if (Float.isNaN(tBr) || Float.isNaN(dBr)) return true;
+        return Math.abs(((tBr - dBr) % 360 + 540) % 360 - 180) < 0.33f;
+    }
+
     public void setPosition(double la, double lo, float br, float speedKmh) {
         long now = SystemClock.uptimeMillis();
         step(now);
@@ -933,7 +945,7 @@ public class LiveMapView extends View {
         tLat = la;
         tLon = lo;
         if (!Float.isNaN(br)) tBr = br;
-        if (snap) {
+        if (snap || still(la, lo)) {
             dLat = aLat = la; dLon = aLon = lo; dBr = aBr = tBr;
             aDur = 1;
         } else {
@@ -2466,11 +2478,21 @@ public class LiveMapView extends View {
         return (int) ((trafficGen + (System.currentTimeMillis() / TRAFFIC_TTL_MS)) & 7L);
     }
 
+    private static volatile int trafficFails;
+    private static volatile long trafficBackoffUntil;
+
+    /** Resolves TomTom API key: user Settings preference first, then optional local.properties BuildConfig fallback. */
+    static String tomtomKey(android.content.SharedPreferences p) {
+        String key = p != null ? p.getString("tomtom_key", "").trim() : "";
+        if (key.length() == 0 && BuildConfig.TOMTOM_API_KEY != null) key = BuildConfig.TOMTOM_API_KEY.trim();
+        return key;
+    }
+
     public String trafficTpl() {
         if (sp == null || !sp.getBoolean("map_traffic", false)) return null;
         String custom = sp.getString("traffic_url", "").trim();
         if (custom.length() > 0) return custom;
-        String key = sp.getString("tomtom_key", "").trim();
+        String key = tomtomKey(sp);
         if (key.length() == 0) return null;
         try {
             String ek = java.net.URLEncoder.encode(key, "UTF-8");
@@ -2493,17 +2515,25 @@ public class LiveMapView extends View {
             if (b != null) return b;
         }
         if (offline()) return null;
+        if (now < trafficBackoffUntil) return null;
         try {
             String url = tpl.replace("{z}", String.valueOf(z)).replace("{x}", String.valueOf(x)).replace("{y}", String.valueOf(y));
             byte[] data = Net.get(url, 6000);
             Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length);
             if (b != null) {
+                trafficFails = 0;
+                trafficBackoffUntil = 0;
                 FileOutputStream os = new FileOutputStream(f);
                 os.write(data);
                 os.close();
                 return b;
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+            if (++trafficFails >= 3) {
+                trafficBackoffUntil = System.currentTimeMillis() + 90000L;
+                trafficFails = 0;
+            }
+        }
         return null;
     }
 

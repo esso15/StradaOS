@@ -105,8 +105,20 @@ public class Updates {
         return "F-Droid / IzzyOnDroid";
     }
 
+    /** True when built with the .custom applicationId suffix; prevents official StradaOS APKs from overwriting this custom build. */
+    public static boolean isCustomBuild(Context c) {
+        if (c == null) return false;
+        String pkg = c.getPackageName();
+        return pkg != null && (pkg.endsWith(".custom") || pkg.contains(".custom."));
+    }
+
     /** Busca en segundo plano. newer = null si ya está al día. */
     public static void check(final Context ctx, final Listener l) {
+        if (isCustomBuild(ctx)) {
+            lastReport = "Custom build (" + ctx.getPackageName() + "): official StradaOS auto-updates disabled";
+            l.onResult(null, null);
+            return;
+        }
         new Thread(new Runnable() {
             public void run() {
                 // Se consultan todas las fuentes y gana la versión más alta: una copia en caché (jsDelivr)

@@ -2602,3 +2602,110 @@ Faltan temas por activar	توجد سمات تحتاج إلى تفعيل
 Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	عادت إعداداتك. بقي تفعيل: {}.\n\nفُعّلت بالمعرّف {1} ومعرّف هذه الشاشة الآن {2}. يتغيّر المعرّف عند إعادة ضبط المصنع أو عند نقل النسخة إلى شاشة أخرى.\n\nراسلنا من stradaos.org (اتصل بنا) بالمعرّفين وسنفعّلها من جديد مجانًا.
 ID de esta pantalla	معرّف هذه الشاشة
 Te lo pedimos si escribes por un tema que ya tenías	نطلبه إذا راسلتنا بشأن سمة كانت لديك
+Horarios de oración	مواقيت الصلاة
+Muestra el próximo rezo, la Qibla y alertas opcionales sin conexión	يعرض الصلاة القادمة واتجاه القبلة وتنبيهات اختيارية بدون إنترنت
+Prayer times	مواقيت الصلاة
+Fajr	الفجر
+Sunrise	الشروق
+Dhuhr	الظهر
+Asr	العصر
+Maghrib	المغرب
+Isha	العشاء
+Jumu'ah	الجمعة
+Qibla	القبلة
+Kaaba	الكعبة
+Calculation method	طريقة الحساب
+Asr madhab	مذهب العصر
+Timezone	المنطقة الزمنية
+Device timezone	توقيت الجهاز
+Prayer alert (opt-in)	تنبيه الصلاة (اختياري)
+Chime (ducks audio)	نغمة (تخفض الصوت)
+Voice (ducks audio)	صوت (يخفض الصوت)
+Pre-alert	تنبيه مسبق
+At prayer time	عند وقت الصلاة
+Top bar pill	شريط علوي
+Hijri date offset	تعديل التاريخ الهجري
+Travel prayer	دعاء السفر
+Time for	حان وقت صلاة
+minutes until	دقيقة حتى
+Toca para abrir Z-Link	اضغط لفتح Z-Link
+Fecha de vencimiento (licencia, seguro, inspección)	تاريخ انتهاء (رخصة، تأمين، فحص)
+Fecha de vencimiento	تاريخ الانتهاء
+Nombre (ej. Licencia, Seguro, Inspección)	الاسم (مثل الرخصة، التأمين، الفحص)
+Vencida	منتهي الصلاحية
+Vence el {}	ينتهي في {}
+Tamaño de menús	حجم القوائم
+Escala los ajustes y ventanas (útil en pantallas 1024×600)	تغيير حجم الإعدادات والنوافذ (مفيد لشاشات 1024×600)
+Volver a la última app al encender	فتح آخر تطبيق عند التشغيل
+Reabre la última app usada antes de apagar (se ignora si elegiste una app fija al encender)	يعيد فتح آخر تطبيق مستخدم عند التشغيل (يتوقف إذا اخترت تطبيقًا ثابتًا)
+No se usa: elegiste una app para abrir al encender	غير مستخدم: تم اختيار تطبيق ثابت عند التشغيل
+Enviar desde el celular (QR)	إرسال من الهاتف (QR)
+Escanea con tu celular en la misma red Wi-Fi (sin internet).	امسح الرمز بهاتفك على نفس شبكة الواي فاي (بدون إنترنت).
+Tiempo de arranque	زمن التشغيل
+Fluidez	سلاسة الإطارات
+La batería está en {} V. Arranca el motor o apaga la pantalla. Si pasa seguido, haz revisar la batería.	جهد البطارية {} فولت. شغّل المحرك أو أطفئ الشاشة، وإذا تكرر ذلك افحص البطارية.
+Batería baja	بطارية منخفضة
+Voltaje actual	الجهد الحالي
+Sin lectura activa	لا توجد قراءة نشطة
+Alerta de batería baja (60 s)	تنبيه انخفاض البطارية (60 ثانية)
+Avisa si el voltaje baja de 11,8 V durante un minuto seguido (ignora la caída al arrancar)	ينبّه إذا بقي الجهد أقل من 11.8 فولت لمدة دقيقة متواصلة (يتجاهل هبوط التشغيل)
+Pendiente de diagnóstico	بانتظار فحص الجهاز
+Desactivado (stub)	معطّل (مؤقت)
+Voltaje de batería	جهد البطارية
+Voltaje de batería arriba	جهد البطارية في الشريط العلوي
+Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	يعرض جهد البطارية المباشر (OBD-II) في الشريط العلوي؛ اضغط لفتح لوحة السيارة
+Proveedor MTCE_HA (stub)	مزوّد MTCE_HA (مؤقت)
+Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	معطّل افتراضيًا حتى التحقق من مصدر جهد MTCE_HA على الشاشة
+TPMS (Presión de llantas)	حساسات ضغط الإطارات (TPMS)
+TPMS en vivo	حساسات الإطارات متصلة
+App TPMS cerrada · Toca para abrir	تطبيق TPMS مغلق · اضغط لفتحه
+Toca para abrir app TPMS	اضغط لفتح تطبيق TPMS
+Sin señal TPMS configurada	لا توجد إشارة TPMS مفعّلة
+USB / Broadcast en espera de diagnóstico	USB / البث بانتظار الفحص
+App TPMS	تطبيق TPMS
+En ejecución	قيد التشغيل
+Cerrada	مغلق
+IDs de sensores (auto mirando arriba)	أرقام الحساسات (السيارة للأمام)
+Delantera izq.	أمامي يسار
+Delantera der.	أمامي يمين
+Trasera izq.	خلفي يسار
+Trasera der.	خلفي يمين
+Unidad	الوحدة
+Alerta baja (bar)	تنبيه الانخفاض (بار)
+Temp. máx (°C)	أقصى حرارة (°م)
+Vincular app TPMS…	ربط تطبيق TPMS…
+Aviso cierre	تنبيه الإغلاق
+Abrir app TPMS	فتح تطبيق TPMS
+No se pudo abrir la app TPMS	تعذر فتح تطبيق TPMS
+Elegir app TPMS	اختر تطبيق TPMS
+Widget inferior derecho	الويدجت السفلي الأيمن
+Cambia la tarjeta sobre los accesos rápidos en Premium Cards (también con toque largo)	يغيّر البطاقة فوق الاختصارات السريعة في Premium Cards (متاح أيضًا بالضغط المطوّل)
+Mantenimiento	الصيانة
+Voltaje de batería / OBD-II	جهد البطارية / OBD-II
+Acceso directo de app	اختصار تطبيق
+Voltaje normal	جهد طبيعي
+Toca para abrir · Mantén para cambiar	اضغط للفتح · اضغط مطولًا للتغيير
+Toca para elegir una app	اضغط لاختيار تطبيق
+Cambiar app	تغيير التطبيق
+Elegir app	اختر تطبيقًا
+Toca para abrir	اضغط للفتح
+En	بعد
+Música local	الموسيقى المحلية
+Música local (biblioteca)	الموسيقى المحلية (المكتبة)
+App de música	تطبيق الموسيقى
+Radio FM	راديو FM
+Lista de reproducción	قائمة التشغيل
+Biblioteca	المكتبة
+El reproductor externo no comparte su lista. Puedes usar la biblioteca local de StradaOS.	المشغّل الخارجي لا يشارك قائمة التشغيل. يمكنك استخدام مكتبة StradaOS المحلية.
+Abrir biblioteca local	فتح المكتبة المحلية
+Canciones	المقاطع
+Carpetas	المجلدات
+Favoritos	المفضلة
+No se encontraron archivos de audio locales (verifica el permiso de almacenamiento).	لم يتم العثور على ملفات صوتية محلية (تحقق من إذن التخزين).
+pistas	مقاطع
+Aún no tienes favoritos. Toca ♡ en una canción.	لا توجد مفضلة بعد. اضغط ♡ على أي مقطع.
+Biblioteca local	المكتبة المحلية
+Escaneando…	جارٍ الفحص…
+Mostrar barra de estado del sistema	إظهار شريط الحالة للنظام
+Mantiene visible la barra superior de Android (muestra el voltaje 14,4 V y notificaciones en equipos MTCE)	يبقي شريط أندرويد العلوي ظاهرًا (يعرض جهد البطارية 14.4 فولت والإشعارات في أجهزة MTCE)
+Actualizar	تحديث
