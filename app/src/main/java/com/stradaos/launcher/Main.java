@@ -133,6 +133,10 @@ public class Main extends Activity {
     private TextView topSpeedTv, topOilTv, topPrayerTv, topVoltTv;
     private VoltageMonitor voltMon;
     private TpmsManager tpmsMgr;
+    private LocalMusic localMusic;
+    private View cdArtTint;
+    private TextView cdFavTv;
+    private FrameLayout cdQueueDrawer;
     private CruxThemes.Dashboard cruxDash;
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
@@ -319,6 +323,11 @@ public class Main extends Activity {
                 mediaWatcher.start();
             } catch (Throwable e) { mediaWatcher = null; }
         }
+        localMusic = new LocalMusic(this, prefs, new NowPlaying.Listener() {
+            public void onTrack(final NowPlaying.Track t) {
+                h.post(new Runnable() { public void run() { showTrack(t); } });
+            }
+        });
         bt = new BtBridge(this, new BtBridge.Listener() {
             public void onBtState(NowPlaying.Track t) { showTrack(t); }
         });
@@ -540,6 +549,7 @@ public class Main extends Activity {
         h.removeCallbacks(btTicker);
         h.removeCallbacks(aaWait);
         try { if (mediaWatcher != null) mediaWatcher.stop(); } catch (Throwable ignored) { }
+        try { if (localMusic != null) localMusic.stop(); } catch (Throwable ignored) { }
         try { if (hcn != null) hcn.stop(); } catch (Throwable ignored) { }
         Odo.onChange = null;
         Odo.flush(prefs);
@@ -6373,6 +6383,7 @@ public class Main extends Activity {
         carbMaintBox = null; carbSetOpen = null;
         cdMapShift.clear(); cdMapShiftHalf.clear();
         cdPlayerOuter = null; cdPlayerTab = null; cdMapShadow = null; cdMaintBox = null;
+        cdArtTint = null; cdFavTv = null; cdQueueDrawer = null;
         cdPosTv = null; cdDurTv = null; cdVolTv = null; cdCityTv = null; cdTopWxTv = null; cdTopWxIc = null; cdTopWx = null;
         cdWxIc = null; cdWxDays = null;
         if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
@@ -6723,9 +6734,12 @@ public class Main extends Activity {
         place(clip, outer, 0, 0, w + 2 * m, hh + 2 * m);
         final FrameLayout card = new FrameLayout(this);
         place(outer, card, m, m, w, hh);
+        cdArtTint = new View(this);
+        cdArtTint.setVisibility(View.GONE);
+        place(card, cdArtTint, 0, 0, w, hh);
         cdPlayerOuter = outer;
         float p = 18;
-        // flechita para esconderlo
+        // flechita para esconderlo (arriba a la izquierda) + botón compacto de biblioteca local
         FrameLayout hide = new FrameLayout(this);
         ImageView hic = icon("chevron_right", 20);
         hic.setColorFilter(MUTED);
@@ -6734,12 +6748,45 @@ public class Main extends Activity {
         hlp.gravity = Gravity.CENTER;
         hide.addView(hic, hlp);
         hide.setBackground(round(Faro.soft(LIGHT), 14));
-        place(card, hide, cdRight ? 10 : w - 10 - 32, 10, 32, 32);
+        place(card, hide, 10, 10, 32, 32);
         hide.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { userCardsPlayer(false); } });
+
+        final Runnable openLocalLib = new Runnable() {
+            public void run() { MusicUi.showLibraryDialog(Main.this, localMusic, prefs, s, uiScale(), dlg()); }
+        };
+        FrameLayout libBtn = new FrameLayout(this);
+        libBtn.setBackground(round(Faro.soft(LIGHT), 14));
+        TextView libIc = tv("♪", 15, MUTED, true);
+        libIc.setGravity(Gravity.CENTER);
+        libBtn.addView(libIc, new FrameLayout.LayoutParams(-1, -1));
+        place(card, libBtn, 48, 10, 32, 32);
+        libBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openLocalLib.run(); } });
+
+        // Selector de fuente arriba a la derecha (Música local / App / Radio FM / Música Bluetooth)
+        final LinearLayout srcDrop = new LinearLayout(this);
+        srcDrop.setOrientation(LinearLayout.HORIZONTAL);
+        srcDrop.setGravity(Gravity.CENTER);
+        srcDrop.setBackground(round(Faro.soft(LIGHT), 16));
+        ImageView srcIc = icon("music_note", 16);
+        srcIc.setColorFilter(TEXT);
+        srcDrop.addView(srcIc, new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s)));
+        TextView srcArr = tv("▾", 13, MUTED, true);
+        srcArr.setPadding((int) (3 * s), 0, 0, 0);
+        srcDrop.addView(srcArr);
+        place(card, srcDrop, w - 10 - 52, 10, 52, 32);
+        srcDrop.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                MusicUi.showSourceMenu(Main.this, srcDrop,
+                    new Runnable() { public void run() { openMusicApp(); } },
+                    openLocalLib,
+                    new Runnable() { public void run() { openSlot(0); } },
+                    new Runnable() { public void run() { openBtAudioApp(true); } });
+            }
+        });
         // medidas: lo de abajo es fijo y la carátula toma lo que queda (hasta el ancho de la tarjeta)
         float volH = 30, ctlH = 56, tlH = 30, artH = 18 * FONT, titH = 26 * FONT, srcH = 16 * FONT;
         float fixed = volH + ctlH + tlH + artH + 2 + titH + 2 + srcH;
-        float top0 = 44, bottom0 = hh - 16, gaps = 4;
+        float top0 = 46, bottom0 = hh - 16, gaps = 4;
         float a = Math.min(w - 2 * 30, bottom0 - top0 - fixed - gaps * 8);
         a = Math.max(60, a);
         float g = Math.max(8, Math.min(22, (bottom0 - top0 - fixed - a) / gaps));
@@ -6774,24 +6821,44 @@ public class Main extends Activity {
         vup.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cardsVolume(1); } });
         updateCardsVol();
         yy += volH + g;
-        // anterior · reproducir/pausa · siguiente
-        FrameLayout prev = faroIconBtn(Faro.I_PREV, 48, 26, 0), next = faroIconBtn(Faro.I_NEXT, 48, 26, 0);
+        // fila de controles: Lista (≡) · Anterior · Reproducir/Pausa · Siguiente · Favorito (♡)
+        FrameLayout prev = faroIconBtn(Faro.I_PREV, 44, 24, 0), next = faroIconBtn(Faro.I_NEXT, 44, 24, 0);
         FrameLayout play = new FrameLayout(this);
         playIc = new ImageView(this);
         playIc.setImageBitmap(asset("ic/play_arrow.png"));
         playIc.setColorFilter(TEXT);
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (40 * s), (int) (40 * s));
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (38 * s), (int) (38 * s));
         plp.gravity = Gravity.CENTER;
         play.addView(playIc, plp);
-        float sp = Math.min(34, (w - 2 * p - 3 * 52) / 2);
-        float cx = w / 2;
-        place(card, prev, cx - 26 - sp - 48, yy + (ctlH - 48) / 2, 48, 48);
-        place(card, play, cx - 28, yy, 56, ctlH);
-        place(card, next, cx + 26 + sp, yy + (ctlH - 48) / 2, 48, 48);
+        FrameLayout qBtn = new FrameLayout(this);
+        TextView qTv = tv("≡", 22, MUTED, true);
+        qTv.setGravity(Gravity.CENTER);
+        qBtn.addView(qTv, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout favBtn = new FrameLayout(this);
+        cdFavTv = tv("♡", 20, MUTED, true);
+        cdFavTv.setGravity(Gravity.CENTER);
+        favBtn.addView(cdFavTv, new FrameLayout.LayoutParams(-1, -1));
+
+        float ctlW = Math.max(0, w - 16);
+        float gap5 = Math.max(2, Math.min(12, (ctlW - (42 + 44 + 54 + 44 + 42)) / 4f));
+        float rowW = 42 + 44 + 54 + 44 + 42 + 4 * gap5;
+        float bx = (w - rowW) / 2f;
+        place(card, qBtn, bx, yy + (ctlH - 44) / 2, 42, 44); bx += 42 + gap5;
+        place(card, prev, bx, yy + (ctlH - 44) / 2, 44, 44); bx += 44 + gap5;
+        place(card, play, bx, yy, 54, ctlH); bx += 54 + gap5;
+        place(card, next, bx, yy + (ctlH - 44) / 2, 44, 44); bx += 44 + gap5;
+        place(card, favBtn, bx, yy + (ctlH - 44) / 2, 42, 44);
         final View.OnClickListener goPrev = mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS), goNext = mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT);
         prev.setOnClickListener(goPrev);
         play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         next.setOnClickListener(goNext);
+        favBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (curTitle == null || curTitle.trim().length() == 0) return;
+                boolean f = LocalMusic.toggleFavorite(prefs, curTitle, curArtist);
+                if (cdFavTv != null) { cdFavTv.setText(f ? "♥" : "♡"); cdFavTv.setTextColor(f ? RED : MUTED); }
+            }
+        });
         yy += ctlH + g;
         // línea de tiempo con el minuto actual y la duración
         cdPosTv = tv("", 11, MUTED, false);
@@ -6815,6 +6882,23 @@ public class Main extends Activity {
         sourceTv.setGravity(Gravity.CENTER_HORIZONTAL);
         sourceTv.setAlpha(0.7f);
         place(card, sourceTv, p, yy, w - 2 * p, srcH);
+        // Cajón en línea de lista de reproducción (se muestra encima de la tarjeta al tocar ≡)
+        cdQueueDrawer = new FrameLayout(this);
+        cdQueueDrawer.setVisibility(View.GONE);
+        cdQueueDrawer.setClickable(true);
+        place(card, cdQueueDrawer, 6, 6, w - 12, hh - 12);
+        qBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (cdQueueDrawer == null) return;
+                if (cdQueueDrawer.getVisibility() == View.VISIBLE) {
+                    cdQueueDrawer.setVisibility(View.GONE);
+                } else {
+                    MusicUi.populateQueueDrawer(Main.this, cdQueueDrawer, s, mediaWatcher, localMusic, curTitle, openLocalLib,
+                        new Runnable() { public void run() { if (cdQueueDrawer != null) cdQueueDrawer.setVisibility(View.GONE); } });
+                    cdQueueDrawer.setVisibility(View.VISIBLE);
+                }
+            }
+        });
         // deslizar hacia la izquierda lo esconde; tocar abre la app de música; presión larga = diagnóstico
         card.setOnTouchListener(new View.OnTouchListener() {
             float x0t, y0t;
@@ -15963,6 +16047,7 @@ public class Main extends Activity {
         return new View.OnClickListener() {
             public void onClick(View v) {
                 int which = code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0;
+                if (localMusic != null && LocalMusic.ORIGIN.equals(curOrigin) && localMusic.command(which)) return;
                 boolean done = false;
                 boolean fixed = SDK >= 21 && mediaWatcher != null && MediaWatcher.holds();   // 2.60: los botones van a la app elegida
 
@@ -16161,6 +16246,10 @@ public class Main extends Activity {
 
     private void showTrack(NowPlaying.Track t) {
         long now = SystemClock.elapsedRealtime();
+        if (localMusic != null && !LocalMusic.ORIGIN.equals(t.origin)) {
+            if (Boolean.TRUE.equals(t.playing) && localMusic.isPlaying()) localMusic.togglePlayPause();
+            else if (localMusic.isPlaying() && !Boolean.TRUE.equals(t.playing)) return;
+        }
         // 2.60: con una app elegida en «Fuente del reproductor» y con canción, las demás fuentes no cambian la tarjeta
         boolean fixed = SDK >= 21 && mediaWatcher != null && MediaWatcher.holds();
         if (fixed && !"ms".equals(t.origin)) { if (!"ms".equals(curOrigin)) mediaWatcher.showNow(); return; }
@@ -16697,6 +16786,8 @@ public class Main extends Activity {
             timePosTv.setText("");
             playerArt.setArt(null);
             playerArt.setProgress(-1);
+            MusicUi.applyCardTint(cdArtTint, null, LIGHT, 16 * s);
+            if (cdFavTv != null) { cdFavTv.setText("♡"); cdFavTv.setTextColor(MUTED); }
             if (faroBar != null) faroBar.set(-1);
             if (crWave != null) crWave.set(0);
             if (cdPosTv != null) { cdPosTv.setText(""); cdDurTv.setText(""); }
@@ -16707,7 +16798,14 @@ public class Main extends Activity {
             artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist
                 : MediaWatcher.ZLINK_SRC.equals(curSource) ? I18n.t("Toca para abrir Z-Link") : ""));
             sourceTv.setText(curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
-            playerArt.setArt(curArt != null || aaOff ? curArt : onlineCover());
+            Bitmap shownArt = curArt != null || aaOff ? curArt : onlineCover();
+            playerArt.setArt(shownArt);
+            MusicUi.applyCardTint(cdArtTint, shownArt, LIGHT, 16 * s);
+            if (cdFavTv != null) {
+                boolean fav = LocalMusic.isFavorite(prefs, curTitle, curArtist);
+                cdFavTv.setText(fav ? "♥" : "♡");
+                cdFavTv.setTextColor(fav ? RED : MUTED);
+            }
             updateProgress();
         }
         if (playIc != null) {

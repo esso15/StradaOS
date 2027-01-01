@@ -2670,3 +2670,19 @@ Cambiar app	Change app
 Elegir app	Choose app
 Toca para abrir	Tap to open
 En	In
+Música local	Local Music
+Música local (biblioteca)	Local Music (library)
+App de música	Music App
+Radio FM	FM Radio
+Lista de reproducción	Playlist
+Biblioteca	Library
+El reproductor externo no comparte su lista. Puedes usar la biblioteca local de StradaOS.	The external player does not expose its playlist. You can use StradaOS's built-in local library.
+Abrir biblioteca local	Open local library
+Canciones	Tracks
+Carpetas	Folders
+Favoritos	Favorites
+No se encontraron archivos de audio locales (verifica el permiso de almacenamiento).	No local audio files found (check storage permission).
+pistas	tracks
+Aún no tienes favoritos. Toca ♡ en una canción.	No favorites yet. Tap ♡ on a track.
+Biblioteca local	Local Library
+Escaneando…	Scanning…

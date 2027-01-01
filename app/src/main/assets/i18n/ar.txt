@@ -2690,3 +2690,19 @@ Cambiar app	تغيير التطبيق
 Elegir app	اختر تطبيقًا
 Toca para abrir	اضغط للفتح
 En	بعد
+Música local	الموسيقى المحلية
+Música local (biblioteca)	الموسيقى المحلية (المكتبة)
+App de música	تطبيق الموسيقى
+Radio FM	راديو FM
+Lista de reproducción	قائمة التشغيل
+Biblioteca	المكتبة
+El reproductor externo no comparte su lista. Puedes usar la biblioteca local de StradaOS.	المشغّل الخارجي لا يشارك قائمة التشغيل. يمكنك استخدام مكتبة StradaOS المحلية.
+Abrir biblioteca local	فتح المكتبة المحلية
+Canciones	المقاطع
+Carpetas	المجلدات
+Favoritos	المفضلة
+No se encontraron archivos de audio locales (verifica el permiso de almacenamiento).	لم يتم العثور على ملفات صوتية محلية (تحقق من إذن التخزين).
+pistas	مقاطع
+Aún no tienes favoritos. Toca ♡ en una canción.	لا توجد مفضلة بعد. اضغط ♡ على أي مقطع.
+Biblioteca local	المكتبة المحلية
+Escaneando…	جارٍ الفحص…
