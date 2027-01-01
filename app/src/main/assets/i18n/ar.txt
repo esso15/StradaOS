@@ -2678,3 +2678,15 @@ Aviso cierre	تنبيه الإغلاق
 Abrir app TPMS	فتح تطبيق TPMS
 No se pudo abrir la app TPMS	تعذر فتح تطبيق TPMS
 Elegir app TPMS	اختر تطبيق TPMS
+Widget inferior derecho	الويدجت السفلي الأيمن
+Cambia la tarjeta sobre los accesos rápidos en Premium Cards (también con toque largo)	يغيّر البطاقة فوق الاختصارات السريعة في Premium Cards (متاح أيضًا بالضغط المطوّل)
+Mantenimiento	الصيانة
+Voltaje de batería / OBD-II	جهد البطارية / OBD-II
+Acceso directo de app	اختصار تطبيق
+Voltaje normal	جهد طبيعي
+Toca para abrir · Mantén para cambiar	اضغط للفتح · اضغط مطولًا للتغيير
+Toca para elegir una app	اضغط لاختيار تطبيق
+Cambiar app	تغيير التطبيق
+Elegir app	اختر تطبيقًا
+Toca para abrir	اضغط للفتح
+En	بعد

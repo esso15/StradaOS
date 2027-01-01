@@ -2658,3 +2658,15 @@ Aviso cierre	Closed warning
 Abrir app TPMS	Launch TPMS app
 No se pudo abrir la app TPMS	Could not launch TPMS app
 Elegir app TPMS	Choose TPMS app
+Widget inferior derecho	Bottom-right widget
+Cambia la tarjeta sobre los accesos rápidos en Premium Cards (también con toque largo)	Switches the card above quick shortcuts in Premium Cards (also available via long-press)
+Mantenimiento	Maintenance
+Voltaje de batería / OBD-II	Battery Voltage / OBD-II
+Acceso directo de app	App Shortcut
+Voltaje normal	Normal voltage
+Toca para abrir · Mantén para cambiar	Tap to open · Hold to change
+Toca para elegir una app	Tap to pick an app
+Cambiar app	Change app
+Elegir app	Choose app
+Toca para abrir	Tap to open
+En	In

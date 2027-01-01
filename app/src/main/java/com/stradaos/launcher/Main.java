@@ -7005,6 +7005,19 @@ public class Main extends Activity {
         renderCardsMaint();
     }
 
+    private BottomSlot.Host bottomSlotHost() {
+        return new BottomSlot.Host() {
+            public void openVehiclePanel() { Main.this.openVehiclePanel(); }
+            public void onSlotChanged() { renderCardsMaint(); if (settingsView != null) showSettings(settingsCat); }
+            public int dlgStyle() { return dlg(); }
+            public float uiScale() { return Main.this.uiScale(); }
+            public double liveLat() { return wLat; }
+            public double liveLon() { return wLon; }
+            public TpmsManager tpms() { return tpmsMgr; }
+            public VoltageMonitor volt() { return voltMon; }
+        };
+    }
+
     private void renderCardsMaint() {
         final FrameLayout card = cdMaintBox;
         if (card == null) return;
@@ -7021,6 +7034,9 @@ public class Main extends Activity {
             mx = p; my = p; mw = w - 2 * p; mh = hh - 2 * p - gap - sh;
             sx = p; sy = hh - p - sh; sw = w - 2 * p;
         }
+        FrameLayout item = new FrameLayout(this);
+        place(card, item, mx, my, mw, mh);
+        if (!BottomSlot.renderCustom(this, item, mw, mh, s, prefs, bottomSlotHost())) {
         // el mantenimiento más cercano (aceite o los de Ajustes → Mantenimientos)
         final List<org.json.JSONObject> l = maint();
         double best = Double.MAX_VALUE;
@@ -7031,8 +7047,6 @@ public class Main extends Activity {
             if (f < best) { best = f; idx0 = i; }
         }
         final int idx = idx0;
-        FrameLayout item = new FrameLayout(this);
-        place(card, item, mx, my, mw, mh);
         float ts = Math.min(40, mh);
         FrameLayout tile = new FrameLayout(this);
         tile.setBackground(round(Faro.tile(LIGHT), ts * 0.3f));
@@ -7094,6 +7108,13 @@ public class Main extends Activity {
                 place(item, fg, tx, by, tw * (float) Math.max(0.04, Math.min(1, best)), 4);
             }
             item.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (idx < 0) oilMenu(); else taskMenu(idx); } });
+        }
+        item.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                BottomSlot.showPicker(Main.this, prefs, s, uiScale(), dlg(), new Runnable() { public void run() { renderCardsMaint(); } });
+                return true;
+            }
+        });
         }
         // los tres accesos
         float cw = (sw - 2 * gap) / 3;
@@ -15514,6 +15535,7 @@ public class Main extends Activity {
         PrayerUi.refreshTopPill(this, prefs, topPrayerTv, wLat, wLon);
         PrayerUi.checkAlert(this, prefs, wLat, wLon);
         if (voltMon != null) voltMon.check(resumed, lastKmh, dlg(), topVoltTv, TEXT);
+        if (cdMaintBox != null && !BottomSlot.MODE_MAINT.equals(BottomSlot.mode(prefs))) renderCardsMaint();
         if (cruxDash != null) { cruxDash.refreshClock(); cruxDash.refreshFaith(); }
         if (timeTv == null) return;
         Date now = clockDemo != null ? clockDemo : new Date();
@@ -19189,6 +19211,12 @@ public class Main extends Activity {
         toggle(top, "Proveedor MTCE_HA (stub)", "Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA",
             prefs.getBoolean(VoltageMonitor.PREF_MTCE_STUB, false), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean(VoltageMonitor.PREF_MTCE_STUB, i == 1).apply();
+            }});
+        row(lay, "Widget inferior derecho", "Cambia la tarjeta sobre los accesos rápidos en Premium Cards (también con toque largo)",
+            BottomSlot.modeLabel(prefs), new Runnable() { public void run() {
+                BottomSlot.showPicker(Main.this, prefs, s, uiScale(), dlg(), new Runnable() {
+                    public void run() { renderCardsMaint(); if (settingsView != null) showSettings(settingsCat); }
+                });
             }});
     }
 
@@ -23596,6 +23624,7 @@ public class Main extends Activity {
         showRpm();
         crTickObd();
         if (voltMon != null) voltMon.check(resumed, lastKmh, dlg(), topVoltTv, TEXT);
+        if (cdMaintBox != null && BottomSlot.MODE_VOLT.equals(BottomSlot.mode(prefs))) renderCardsMaint();
         java.util.HashSet<String> now = new java.util.HashSet<String>();
         boolean fresh = false;
         synchronized (Obd.alerts) {
