@@ -2636,3 +2636,25 @@ Voltaje de batería arriba	Top-bar battery voltage
 Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	Shows live voltage (OBD-II) in the top bar; tap to open the vehicle panel
 Proveedor MTCE_HA (stub)	MTCE_HA provider (stub)
 Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	Disabled by default until the MTCE_HA voltage source is verified on-device
+TPMS (Presión de llantas)	TPMS (Tire Pressure)
+TPMS en vivo	TPMS live
+App TPMS cerrada · Toca para abrir	TPMS app closed · Tap to open
+Toca para abrir app TPMS	Tap to launch TPMS app
+Sin señal TPMS configurada	No live TPMS feed configured
+USB / Broadcast en espera de diagnóstico	USB / Broadcast awaiting diagnostics
+App TPMS	TPMS app
+En ejecución	Running
+Cerrada	Closed
+IDs de sensores (auto mirando arriba)	Sensor IDs (car facing UP)
+Delantera izq.	Front Left
+Delantera der.	Front Right
+Trasera izq.	Rear Left
+Trasera der.	Rear Right
+Unidad	Unit
+Alerta baja (bar)	Low alert (bar)
+Temp. máx (°C)	Max temp (°C)
+Vincular app TPMS…	Bind TPMS app…
+Aviso cierre	Closed warning
+Abrir app TPMS	Launch TPMS app
+No se pudo abrir la app TPMS	Could not launch TPMS app
+Elegir app TPMS	Choose TPMS app

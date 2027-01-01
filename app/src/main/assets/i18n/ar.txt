@@ -2656,3 +2656,25 @@ Voltaje de batería arriba	جهد البطارية في الشريط العلو�
 Muestra el voltaje en vivo (OBD-II) en la barra superior; toca para abrir el panel del vehículo	يعرض جهد البطارية المباشر (OBD-II) في الشريط العلوي؛ اضغط لفتح لوحة السيارة
 Proveedor MTCE_HA (stub)	مزوّد MTCE_HA (مؤقت)
 Desactivado por defecto hasta confirmar en el equipo la fuente de voltaje de MTCE_HA	معطّل افتراضيًا حتى التحقق من مصدر جهد MTCE_HA على الشاشة
+TPMS (Presión de llantas)	حساسات ضغط الإطارات (TPMS)
+TPMS en vivo	حساسات الإطارات متصلة
+App TPMS cerrada · Toca para abrir	تطبيق TPMS مغلق · اضغط لفتحه
+Toca para abrir app TPMS	اضغط لفتح تطبيق TPMS
+Sin señal TPMS configurada	لا توجد إشارة TPMS مفعّلة
+USB / Broadcast en espera de diagnóstico	USB / البث بانتظار الفحص
+App TPMS	تطبيق TPMS
+En ejecución	قيد التشغيل
+Cerrada	مغلق
+IDs de sensores (auto mirando arriba)	أرقام الحساسات (السيارة للأمام)
+Delantera izq.	أمامي يسار
+Delantera der.	أمامي يمين
+Trasera izq.	خلفي يسار
+Trasera der.	خلفي يمين
+Unidad	الوحدة
+Alerta baja (bar)	تنبيه الانخفاض (بار)
+Temp. máx (°C)	أقصى حرارة (°م)
+Vincular app TPMS…	ربط تطبيق TPMS…
+Aviso cierre	تنبيه الإغلاق
+Abrir app TPMS	فتح تطبيق TPMS
+No se pudo abrir la app TPMS	تعذر فتح تطبيق TPMS
+Elegir app TPMS	اختر تطبيق TPMS

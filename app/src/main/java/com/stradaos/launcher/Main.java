@@ -132,6 +132,7 @@ public class Main extends Activity {
     private float carX = 16, mapX = 328, mapW = 420, audX = 760, audW = 248;
     private TextView topSpeedTv, topOilTv, topPrayerTv, topVoltTv;
     private VoltageMonitor voltMon;
+    private TpmsManager tpmsMgr;
     private CruxThemes.Dashboard cruxDash;
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
@@ -217,6 +218,7 @@ public class Main extends Activity {
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         I18n.init(this, prefs);
         voltMon = new VoltageMonitor(this, prefs, h);
+        tpmsMgr = new TpmsManager(prefs);
         Mirage.init(this, prefs);
         Trial.refresh(this, false);              // 2.51: interruptor de la prueba de temas (prueba.json)
         if (Trial.theme(this) != null) h.postDelayed(trialTick, 15000);
@@ -18876,6 +18878,12 @@ public class Main extends Activity {
             row(ob, "Abrir el panel del vehículo", "También con la pestaña del borde o con un botón de la barra", null,
                 new Runnable() { public void run() { openVehiclePanel(); } });
         }
+        LinearLayout tp = section(body, "TPMS");
+        String tpSub = TpmsManager.sensorId(prefs, TpmsManager.FL) + " · " + TpmsManager.sensorId(prefs, TpmsManager.FR)
+            + " · " + TpmsManager.sensorId(prefs, TpmsManager.RL) + " · " + TpmsManager.sensorId(prefs, TpmsManager.RR);
+        row(tp, "TPMS (Presión de llantas)", tpSub, TpmsManager.unitLabel(prefs), new Runnable() { public void run() {
+            TpmsManager.showDialog(Main.this, tpmsMgr, prefs, s, dlg(), new Runnable() { public void run() { rebuild(); if (settingsView != null) showSettings(settingsCat); } });
+        }});
         LinearLayout mt = section(body, "Mantenimientos");
         row(mt, "Aceite, filtros, SOAT y más", "Ahora están en su propia sección", null, new Runnable() { public void run() { showSettings(C_MAINT); } });
     }
