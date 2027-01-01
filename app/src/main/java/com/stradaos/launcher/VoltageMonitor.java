@@ -213,18 +213,26 @@ final class VoltageMonitor {
     static TextView addTopPill(final Activity a, LinearLayout row, final float s,
                                final SharedPreferences prefs, final int bgColor, final int textColor,
                                final int dlgStyle, final VoltageMonitor mon, final Runnable onTap) {
+        return addTopPill(a, row, s, prefs, bgColor, textColor, dlgStyle, mon, onTap, false);
+    }
+
+    static TextView addTopPill(final Activity a, LinearLayout row, final float s,
+                               final SharedPreferences prefs, final int bgColor, final int textColor,
+                               final int dlgStyle, final VoltageMonitor mon, final Runnable onTap,
+                               boolean rightAlignedBar) {
         if (!prefs.getBoolean(PREF_TOP_PILL, true)) return null;
         TextView tv = new TextView(a);
         tv.setText("");
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11.5f);
         tv.setTextColor(textColor);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setBackground(pillBg(bgColor, 14 * s));
-        tv.setPadding((int) (9 * s), (int) (4 * s), (int) (9 * s), (int) (4 * s));
+        tv.setBackground(pillBg(bgColor, 12 * s));
+        tv.setPadding((int) (7 * s), (int) (3 * s), (int) (7 * s), (int) (3 * s));
         tv.setSingleLine(true);
         tv.setVisibility(View.GONE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.leftMargin = (int) (8 * s);
+        if (rightAlignedBar) lp.rightMargin = (int) (6 * s);
+        else lp.leftMargin = (int) (6 * s);
         lp.gravity = Gravity.CENTER_VERTICAL;
         row.addView(tv, lp);
         tv.setOnClickListener(new View.OnClickListener() {

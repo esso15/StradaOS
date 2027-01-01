@@ -2706,3 +2706,6 @@ pistas	مقاطع
 Aún no tienes favoritos. Toca ♡ en una canción.	لا توجد مفضلة بعد. اضغط ♡ على أي مقطع.
 Biblioteca local	المكتبة المحلية
 Escaneando…	جارٍ الفحص…
+Mostrar barra de estado del sistema	إظهار شريط الحالة للنظام
+Mantiene visible la barra superior de Android (muestra el voltaje 14,4 V y notificaciones en equipos MTCE)	يبقي شريط أندرويد العلوي ظاهرًا (يعرض جهد البطارية 14.4 فولت والإشعارات في أجهزة MTCE)
+Actualizar	تحديث

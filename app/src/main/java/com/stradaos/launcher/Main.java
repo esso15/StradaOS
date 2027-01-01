@@ -217,9 +217,10 @@ public class Main extends Activity {
         if (Canal.PLAY) Store.init(this);
         Guard.startWatchdog();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        if (!prefs.getBoolean("show_statusbar", false))
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         I18n.init(this, prefs);
         voltMon = new VoltageMonitor(this, prefs, h);
         tpmsMgr = new TpmsManager(prefs);
@@ -1809,10 +1810,18 @@ public class Main extends Activity {
 
     private void immersive() {
         if (noImmersive) return;
+        boolean showStatus = prefs != null && prefs.getBoolean("show_statusbar", false);
+        try {
+            if (showStatus) {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            } else if (!hlOpen) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            }
+        } catch (Throwable ignored) { }
         // 2.21.1 (PR #26 de wsx79): «Ocultar la barra del sistema» esconde también la barra de navegación (abajo o
         // al costado, como la del Ottocast P3), igual que Waze a pantalla completa; deslizando desde el borde vuelve
         // un momento. Solo desde Android 4.4: antes no existe el modo inmersivo y la barra volvería encima al tocar.
-        if (SDK >= 30 && (premium && Prem.halo() || hlOpen)) try {
+        if (SDK >= 30 && !showStatus && (premium && Prem.halo() || hlOpen)) try {
             // con dos apps en ventanas Android muestra la barra de estado: que se pinte encima, sin encoger StradaOS
             if (hlOpen) { getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); getWindow().setStatusBarColor(0); }
             else getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -1820,9 +1829,14 @@ public class Main extends Activity {
         int nav = SDK >= 19 && prefs != null && prefs.getBoolean("hide_navbar", false)
                 ? View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0;
         try {
-            getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | (hlOpen ? 0 : View.SYSTEM_UI_FLAG_FULLSCREEN) | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */);
+            if (showStatus) {
+                getWindow().getDecorView().setSystemUiVisibility(
+                    nav != 0 ? (nav | 0x00001000 /* IMMERSIVE_STICKY */) : View.SYSTEM_UI_FLAG_VISIBLE);
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | (hlOpen ? 0 : View.SYSTEM_UI_FLAG_FULLSCREEN) | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */);
+            }
         } catch (Exception ignored) { }
         // Android 11+: la barra de navegación y la barra de tareas se esconden (o vuelven) con el método nuevo
         if (SDK >= 30) try { Bars.navigation(getWindow(), nav != 0); } catch (Throwable ignored) { }
@@ -6467,10 +6481,13 @@ public class Main extends Activity {
 
         LinearLayout right = new LinearLayout(this);
         right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        topVoltTv = VoltageMonitor.addTopPill(this, right, s, prefs, Faro.tile(LIGHT), TEXT, dlg(), voltMon, new Runnable() {
+            public void run() { openVehiclePanel(); }
+        }, true);
         addCarData(right);
         if (carSpeed) {
             topSpeedTv = tv("", 15, TEXT, true);
-            topSpeedTv.setPadding(0, 0, (int) (10 * s), 0);
+            topSpeedTv.setPadding(0, 0, (int) (8 * s), 0);
             right.addView(topSpeedTv);
         }
         wifiIc = null;
@@ -19356,6 +19373,12 @@ public class Main extends Activity {
     private void secFullscreen(LinearLayout body) {
         if (SDK >= 19) {
             LinearLayout scr = section(body, "Pantalla completa");
+            toggle(scr, "Mostrar barra de estado del sistema", "Mantiene visible la barra superior de Android (muestra el voltaje 14,4 V y notificaciones en equipos MTCE)",
+                prefs.getBoolean("show_statusbar", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("show_statusbar", i == 1).apply();
+                    noImmersive = false; stormCount = 0;
+                    immersive(); rebuild(); showSettings(settingsCat);
+                }});
             toggle(scr, "Ocultar la barra del sistema", "Esconde también la barra de navegación de tu pantalla (abajo o al costado). Desliza desde el borde para verla un momento",
                 prefs.getBoolean("hide_navbar", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("hide_navbar", i == 1).apply();

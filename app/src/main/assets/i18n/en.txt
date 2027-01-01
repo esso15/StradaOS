@@ -2686,3 +2686,6 @@ pistas	tracks
 Aún no tienes favoritos. Toca ♡ en una canción.	No favorites yet. Tap ♡ on a track.
 Biblioteca local	Local Library
 Escaneando…	Scanning…
+Mostrar barra de estado del sistema	Show system status bar
+Mantiene visible la barra superior de Android (muestra el voltaje 14,4 V y notificaciones en equipos MTCE)	Keeps Android's top status bar visible (shows stock 14.4 V voltage and notifications on MTCE head units)
+Actualizar	Refresh
